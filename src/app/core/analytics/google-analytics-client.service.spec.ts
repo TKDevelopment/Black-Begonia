@@ -5,6 +5,8 @@ import { GoogleAnalyticsClientService } from './google-analytics-client.service'
 describe('GoogleAnalyticsClientService', () => {
   let service: GoogleAnalyticsClientService;
   let target: GtagWindow;
+  const queuedCommands = (): unknown[][] =>
+    (target.dataLayer ?? []).map((entry) => Array.from(entry as ArrayLike<unknown>));
 
   beforeEach(() => {
     document.getElementById('bb-google-analytics')?.remove();
@@ -28,7 +30,7 @@ describe('GoogleAnalyticsClientService', () => {
     });
     await expectAsync(service.enable('G-TEST123')).toBeResolvedTo(true);
     expect(append).toHaveBeenCalledTimes(1);
-    expect(target.dataLayer?.[0]).toEqual([
+    expect(queuedCommands()[0]).toEqual([
       'consent',
       'default',
       jasmine.objectContaining({
@@ -38,7 +40,7 @@ describe('GoogleAnalyticsClientService', () => {
         ad_personalization: 'denied',
       }),
     ]);
-    expect(target.dataLayer).toContain([
+    expect(queuedCommands()).toContain([
       'config',
       'G-TEST123',
       jasmine.objectContaining({
@@ -61,7 +63,32 @@ describe('GoogleAnalyticsClientService', () => {
     service.disable();
     service.send('page_view', { page_category: 'home' });
     expect(target['ga-disable-G-TEST123']).toBeTrue();
-    expect(target.dataLayer?.some((entry) => entry[0] === 'event')).toBeFalse();
+    expect(queuedCommands().some((command) => command[0] === 'event')).toBeFalse();
+  });
+
+  it('queues every command as a native arguments object, the only shape gtag.js executes', async () => {
+    spyOn(document.head, 'appendChild').and.callFake(<T extends Node>(node: T): T => {
+      queueMicrotask(() => node.dispatchEvent(new Event('load')));
+      return node;
+    });
+    await service.enable('G-TEST123');
+    service.send('page_view', { page_category: 'home' });
+
+    const entryTypes = (target.dataLayer ?? []).map((entry) =>
+      Object.prototype.toString.call(entry)
+    );
+    expect(entryTypes).toEqual([
+      '[object Arguments]',
+      '[object Arguments]',
+      '[object Arguments]',
+      '[object Arguments]',
+    ]);
+    expect(queuedCommands().map((command) => command[0])).toEqual([
+      'consent',
+      'js',
+      'config',
+      'event',
+    ]);
   });
 
   it('isolates provider load failure and invalid configuration', async () => {

@@ -35,9 +35,12 @@ export class GoogleAnalyticsClientService {
     target.dataLayer = target.dataLayer ?? [];
     target.gtag =
       target.gtag ??
-      ((...args: unknown[]) => {
-        target.dataLayer?.push(args);
-      });
+      function gtag() {
+        // gtag.js only executes commands queued as a native `arguments` object.
+        // A rest-parameter array is read as a plain data-layer message and ignored,
+        // which silently drops the config command and every event.
+        target.dataLayer?.push(arguments);
+      };
     target.gtag('consent', 'default', {
       analytics_storage: 'granted',
       ad_storage: 'denied',
