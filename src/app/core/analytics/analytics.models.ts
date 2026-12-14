@@ -126,7 +126,8 @@ export interface SafeWorkshopAnalyticsOutcome {
 }
 
 export interface GtagWindow extends Window {
-  dataLayer?: unknown[][];
+  /** gtag commands must be queued as `IArguments`; gtag.js ignores plain arrays. */
+  dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
   [key: `ga-disable-${string}`]: boolean | undefined;
 }
