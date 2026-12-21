@@ -1,5 +1,6 @@
 import { CommonEngine } from '@angular/ssr/node';
 import { render } from '@netlify/angular-runtime/common-engine.mjs';
+import { proxyPostHog } from './posthog-proxy';
 
 const commonEngine = new CommonEngine();
 const runtimeEnv = (
@@ -46,6 +47,14 @@ export async function resolveWorkshopRedirect(
 
 export async function netlifyCommonEngineHandler(request: Request, context: any): Promise<Response> {
   const url = new URL(request.url);
+
+  // Must run before anything else: this Edge Function sees /ingest/* before any
+  // _redirects proxy rule could (spec 014).
+  const posthogResponse = await proxyPostHog(request, context?.ip);
+  if (posthogResponse) {
+    return posthogResponse;
+  }
+
   if (url.pathname === '/api/analytics-region') {
     const production = url.origin === 'https://blackbegoniaflorals.com';
     const countryCode = String(

@@ -1,5 +1,7 @@
-# PostHog reverse proxy (spec 014). Must come before the SPA fallback below:
-# Netlify applies this file before netlify.toml, and the first match wins.
+# PostHog reverse proxy (spec 014). In production the Angular SSR Edge Function
+# answers /ingest/* first (src/posthog-proxy.ts), because edge functions run
+# before redirects. These rules are the fallback if SSR is ever turned off, and
+# must stay above the SPA fallback below.
 /ingest/static/*  https://us-assets.i.posthog.com/static/:splat  200!
 /ingest/*         https://us.i.posthog.com/:splat                200!
 
