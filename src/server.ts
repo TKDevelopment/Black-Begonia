@@ -1,6 +1,7 @@
 import { CommonEngine } from '@angular/ssr/node';
 import { render } from '@netlify/angular-runtime/common-engine.mjs';
 import { proxyPostHog } from './posthog-proxy';
+import { trailingSlashRedirect, withNotFoundStatus } from './server-seo';
 
 const commonEngine = new CommonEngine();
 const runtimeEnv = (
@@ -87,11 +88,19 @@ export async function netlifyCommonEngineHandler(request: Request, context: any)
     return new Response(null, {
       status: 308,
       headers: {
-        Location: new URL(redirect, url.origin).toString(),
+        // Spec 015: land on the canonical slash form in one hop.
+        Location: new URL(redirect.endsWith('/') ? redirect : `${redirect}/`, url.origin).toString(),
         'Cache-Control': 'public, max-age=300',
       },
     });
   }
 
-  return await render(commonEngine);
+  // Spec 015 (A1): one 301 to the trailing-slash form for pages rendered on request.
+  const slashRedirect = trailingSlashRedirect(request);
+  if (slashRedirect) {
+    return slashRedirect;
+  }
+
+  // Spec 015 (A2): the not-found view answers 404 instead of a soft 200.
+  return withNotFoundStatus(await render(commonEngine));
 }

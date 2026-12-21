@@ -15,6 +15,7 @@ random ID, never a name or email.
 | What did a visitor actually see and click? | **PostHog** → Session replay |
 | Which parts of a page get clicked or ignored? | **PostHog** → Heatmaps (toolbar) |
 | What do visitors say? | **PostHog** → Surveys |
+| How do we show up in Google search? Which pages are indexed? | **Google Search Console** |
 
 Google Analytics stays the source for traffic and campaign totals. The two
 tools count slightly differently, so their visitor numbers won't match
@@ -93,3 +94,52 @@ Results: Surveys → pick a survey → Results.
 3. Read new survey answers.
 4. Write down one change to try (a clearer button, a missing link, better
    photos on a page), make it, and check the same numbers next month.
+
+## Search Console, monthly (10 minutes)
+
+Search Console shows how the site appears in Google search before anyone
+clicks. Do this on the first Monday of each month, after the 15-minute
+routine above.
+
+1. **Performance → Search results**, date range **Last 28 days**, then
+   **Compare → Previous period**. Write down clicks, impressions and average
+   position.
+2. Same report, **Pages** tab: find `/locations/newport-ri-wedding-florist/`
+   and note its average position.
+3. **Indexing → Pages**: note the indexed and not-indexed counts, and whether
+   "Page with redirect" is falling.
+4. Compare with the starting point below. Look at the trend over two or three
+   months, not one.
+
+**Starting point (before the December 2026 search update)**
+
+| Measure | Starting point | Goal |
+|---|---|---|
+| Clicks per month | about 28 (83 over Sept–Dec 2026) | 3× on wedding searches within 6 months |
+| Impressions per month | about 1,000 | rising |
+| Average position, whole site | 33 | lower is better |
+| Newport page, average position | 28–35 | 15 or better within 6 months |
+| Indexed pages | 20 (34 not indexed) | 30 or more within 90 days |
+| "Page with redirect" | 19 | 0 within 4 weeks of the update |
+| Wedding Services click-through | 1.2% | 3% or more within 60 days |
+
+Positions move slowly, and Google can take several weeks to re-read the site
+after a change. A month with no movement is normal.
+
+## Campaign tags for links you share
+
+Add these endings to links so Google Analytics and PostHog can tell where a
+visitor came from. Use them exactly as written, in lowercase, and don't change
+one once it is live, or the reports split into two rows.
+
+| Where the link lives | Link |
+|---|---|
+| Business Profile website button | `https://blackbegoniaflorals.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp` |
+| Instagram bio | `https://blackbegoniaflorals.com/?utm_source=instagram&utm_medium=social&utm_campaign=bio` |
+| Facebook page button | `https://blackbegoniaflorals.com/?utm_source=facebook&utm_medium=social&utm_campaign=page` |
+| Meta ads | add `utm_source=facebook&utm_medium=paid_social&utm_campaign=<ad set name>` in the ad's URL parameters |
+| Email signature and thank-you emails | `https://blackbegoniaflorals.com/?utm_source=email&utm_medium=email&utm_campaign=signature` |
+| Vendor and venue websites | leave untagged; their site name already shows as the source |
+
+Only these values go in `utm_medium`: organic, social, paid_social, email,
+referral.

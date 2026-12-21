@@ -27,4 +27,31 @@ describe('SeoRouteListenerService', () => {
     expect(seo.setPageMeta).not.toHaveBeenCalled();
     expect(jsonLd.clearPageSchemas).toHaveBeenCalledTimes(2);
   });
+
+  it('uses slash canonical URLs and marks the not-found view noindex', () => {
+    const events = new Subject<NavigationEnd>();
+    const serializer = new DefaultUrlSerializer();
+    const routerState = {
+      snapshot: { root: { firstChild: { firstChild: null, data: {} }, data: {} } },
+    };
+    const router = {
+      events,
+      routerState,
+      parseUrl: (url: string) => serializer.parse(url),
+    } as unknown as Router;
+    const seo = jasmine.createSpyObj<SeoService>('SeoService', ['setPageMeta']);
+    const jsonLd = jasmine.createSpyObj<JsonLdService>('JsonLdService', ['clearPageSchemas']);
+    new SeoRouteListenerService(router, seo, jsonLd, document).init();
+
+    events.next(new NavigationEnd(1, '/about/', '/about/'));
+    expect(seo.setPageMeta.calls.mostRecent().args[0].url).toBe('https://blackbegoniaflorals.com/about/');
+    expect(seo.setPageMeta.calls.mostRecent().args[0].robots).toBeUndefined();
+
+    routerState.snapshot.root.firstChild.data = { analytics: { pageCategory: 'not_found' } };
+    events.next(new NavigationEnd(2, '/nope/', '/nope/'));
+    expect(seo.setPageMeta.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+      url: 'https://blackbegoniaflorals.com/nope/',
+      robots: 'noindex,nofollow',
+    }));
+  });
 });

@@ -2,6 +2,8 @@ import { CommonModule, NgOptimizedImage, isPlatformBrowser } from '@angular/comm
 import { Component, HostListener, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { SupabaseService } from '../../../core/supabase/clients/supabase.service';
+import { JsonLdService } from '../../../core/seo/jsonld.service';
+import { siteUrl } from '../../../core/seo/site-url';
 
 interface PortfolioGalleryRow {
   gallery_id: string;
@@ -59,6 +61,7 @@ export class PortfolioComponent implements OnInit {
   constructor(
     private supabase: SupabaseService,
     private router: Router,
+    private jsonLd: JsonLdService,
     @Inject(PLATFORM_ID) platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -66,6 +69,11 @@ export class PortfolioComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.updateScreenMode();
+    // Spec 015 (D2): breadcrumb trail for the portfolio list.
+    this.jsonLd.setBreadcrumbs([
+      { name: 'Home', url: siteUrl('/') },
+      { name: 'Portfolio', url: siteUrl('/portfolio') },
+    ]);
     await this.loadGalleries();
   }
 

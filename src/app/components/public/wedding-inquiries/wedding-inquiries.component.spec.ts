@@ -67,7 +67,7 @@ describe('WeddingInquiriesComponent', () => {
     expect(seo.setPageMeta).toHaveBeenCalledWith(
       jasmine.objectContaining({
         title: 'Wedding Inquiry | Black Begonia Florals',
-        url: 'https://blackbegoniaflorals.com/inquiries/weddings',
+        url: 'https://blackbegoniaflorals.com/inquiries/weddings/',
       }),
     );
   });

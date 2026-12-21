@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { JsonLdService } from '../../../core/seo/jsonld.service';
 import { SeoService } from '../../../core/seo/seo.service';
 import { AnalyticsActionDirective } from '../../../shared/directives/analytics-action.directive';
+import { siteUrl } from '../../../core/seo/site-url';
+import { requiredRouteMeta } from '../../../core/seo/seo.routes-meta';
 
 type FloralOffering = {
   title: string;
@@ -116,12 +118,11 @@ export class GeneralServicesComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const url = 'https://blackbegoniaflorals.com/services/general';
-    const description =
-      'Explore Black Begonia Florals custom floral subscriptions, event flowers, sympathy florals, and installations across Rhode Island and New England.';
+    const url = siteUrl('/services/general');
+    const { title, description } = requiredRouteMeta('services/general');
 
     this.seo.setPageMeta({
-      title: 'Event Florals, Subscriptions & Custom Arrangements | Black Begonia Florals',
+      title,
       description,
       url,
       image: 'https://blackbegoniaflorals.com/assets/images/website/photo-dec-06-4-23-21-pm.webp',
@@ -145,7 +146,7 @@ export class GeneralServicesComponent implements OnInit {
       keywords: ['Event florals', 'Floral subscriptions', 'Rhode Island florist'],
     });
     this.jsonLd.setBreadcrumbs([
-      { name: 'Home', url: 'https://blackbegoniaflorals.com/' },
+      { name: 'Home', url: siteUrl('/') },
       { name: 'General Services', url },
     ]);
     this.jsonLd.setFaq(

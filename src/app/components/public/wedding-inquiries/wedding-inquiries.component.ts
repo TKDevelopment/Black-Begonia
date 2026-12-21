@@ -20,6 +20,7 @@ import { LeadRepositoryService } from '../../../core/supabase/repositories/lead-
 import { Router } from '@angular/router';
 import { InquiryMeasurementService } from '../../../core/analytics/inquiry-measurement.service';
 import { safeErrorSummary } from '../../../core/utils/safe-error-summary';
+import { siteUrl } from '../../../core/seo/site-url';
 
 type BudgetOption = {
   label: string;
@@ -136,7 +137,7 @@ export class WeddingInquiriesComponent implements OnInit {
       title: 'Wedding Inquiry | Black Begonia Florals',
       description:
         'Submit your wedding floral inquiry with Black Begonia Florals to begin planning bouquets, ceremony flowers, reception florals, and custom floral design for your celebration.',
-      url: 'https://blackbegoniaflorals.com/inquiries/weddings',
+      url: siteUrl('/inquiries/weddings'),
       image: 'https://blackbegoniaflorals.com/assets/images/og-default.png',
       keywords: [
         'Wedding inquiry form',

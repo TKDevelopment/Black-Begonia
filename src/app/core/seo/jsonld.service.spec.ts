@@ -45,6 +45,34 @@ describe('JsonLdService', () => {
     expect(localBusiness.sameAs).toContain('https://www.instagram.com/blackbegoniaflorals/');
   });
 
+  it('describes a service-area business without a street address (spec 015, D1)', () => {
+    service.setLocalBusiness();
+    const localBusiness = JSON.parse(document.getElementById('schema-local-business')!.textContent!);
+
+    expect(localBusiness.address).toEqual({
+      '@type': 'PostalAddress',
+      addressLocality: 'Hope Valley',
+      addressRegion: 'RI',
+      addressCountry: 'US',
+    });
+    expect(JSON.stringify(localBusiness)).not.toMatch(/streetAddress|postalCode|Gilman|02832/);
+    expect(localBusiness.url).toBe('https://blackbegoniaflorals.com/');
+    expect(localBusiness.areaServed.length).toBe(16);
+    expect(localBusiness.areaServed.map((place: { name: string }) => place.name)).toEqual([
+      'Newport', 'Middletown', 'Portsmouth', 'Jamestown',
+      'Westerly', 'Charlestown', 'South Kingstown', 'Narragansett', 'North Kingstown', 'Hopkinton',
+      'Bristol', 'Providence',
+      'Stonington', 'Groton', 'Old Lyme',
+      'Boston',
+    ]);
+    expect(localBusiness.areaServed[0]).toEqual({
+      '@type': 'City',
+      name: 'Newport',
+      containedInPlace: { '@type': 'State', name: 'Rhode Island' },
+    });
+    expect(localBusiness.areaServed[15].containedInPlace.name).toBe('Massachusetts');
+  });
+
   it('publishes scheduled Event facts with offsets, venue, organizer, and offer', () => {
     service.setWorkshopEvent(eventInput);
     expect(schema()).toEqual(jasmine.objectContaining({
