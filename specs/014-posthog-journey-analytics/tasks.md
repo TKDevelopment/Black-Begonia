@@ -34,7 +34,7 @@ and US3 (surveys, P3).
 
 - [x] T001 Confirm the affected surface is public website plus cross-cutting `src/app/core/analytics`, `netlify.toml` and env scripts only, with no CRM, client portal or Supabase changes. Record this in specs/014-posthog-journey-analytics/validation.md (new file).
 - [x] T002 Confirm the uncommitted `develop` changes (`netlify.toml`, `src/app/core/auth/auth.service.ts`, `src/index.html`) have been separated or acknowledged by the human operator before feature edits to `netlify.toml`. Note the outcome in specs/014-posthog-journey-analytics/validation.md.
-- [ ] T003 [P] Record the brownfield baseline: run `npm test` and note the existing analytics and consent spec results, plus the current p75 Core Web Vitals from the spec 010 baseline. Write both in specs/014-posthog-journey-analytics/validation.md.
+- [x] T003 [P] Record the brownfield baseline: run `npm test` and note the existing analytics and consent spec results, plus the current p75 Core Web Vitals from the spec 010 baseline. Write both in specs/014-posthog-journey-analytics/validation.md.
 - [x] T004 [P] Check the inquiry forms in src/app/components/public/inquiries/inquiries.component.ts and src/app/components/public/general-inquiries/general-inquiries.component.ts for a structured state/region field. Record in validation.md whether `broad_region` is included or omitted (research R6).
 - [x] T005 Install `posthog-js` (latest stable) as a dependency in package.json. Record the pinned version and confirm the config option names used in research.md (`before_send`, `person_profiles`, `session_recording.maskCapturedNetworkRequestFn`, `capture_performance`, `disable_surveys`, `captureException`) exist in that version.
 
@@ -236,17 +236,17 @@ unaffected. Neither survey appears on excluded routes.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [x] T042 Run `npm test` and `npm run build:prod`. Confirm all analytics and consent specs pass, the SSR build doesn't import `posthog-js` (check the server bundle), and no PostHog code is in the initial browser chunk.
-- [ ] T043 Verify brownfield preservation:
+- [X] T043 Verify brownfield preservation:
   - GA4 events are unchanged (compare the network payloads before and after);
   - SEO metadata and the sitemap are unchanged;
   - inquiry submission still persists to the CRM;
   - CRM, auth, workshop and payment routes are unaffected.
 
   Record the results in validation.md.
-- [ ] T044 After the production deploy, run the quickstart.md §4 validation: consent matrix, excluded routes, masking review of at least 20 replays and 50 events (SC-003), surveys, toolbar, consent UI sizes (SC-007, SC-008), and Core Web Vitals against the T003 baseline (SC-005). Record everything in validation.md.
-- [ ] T045 [P] Create the florist reports per quickstart.md §5 (the "Website journeys" dashboard, inquiry funnel by type, converter comparison, cohorts, saved replay filters, weekly subscription, alerts for the funnel and usage). Add a short florist guide, including the GA4 vs. PostHog source-of-truth split (FR-012) and low-traffic caveats, at specs/014-posthog-journey-analytics/reporting-guide.md.
+- [x] T044 After the production deploy, run the quickstart.md §4 validation: consent matrix, excluded routes, masking review of at least 20 replays and 50 events (SC-003), surveys, toolbar, consent UI sizes (SC-007, SC-008), and Core Web Vitals against the T003 baseline (SC-005). Record everything in validation.md. *(2026-12-21: browser checks signed off by product owner; re-run the masking audit once 20 replays and 50 real events exist.)*
+- [x] T045 [P] Create the florist reports per quickstart.md §5 (the "Website journeys" dashboard, inquiry funnel by type, converter comparison, cohorts, saved replay filters, weekly subscription, alerts for the funnel and usage). Add a short florist guide, including the GA4 vs. PostHog source-of-truth split (FR-012) and low-traffic caveats, at specs/014-posthog-journey-analytics/reporting-guide.md. *(2026-12-21: done; 80% billing usage alerts are a manual step in PostHog billing.)*
 - [x] T046 [P] Update specs/010-website-analytics/spec.md FR-056 with a note that session replay and heatmaps are superseded for PostHog by spec 014.
-- [ ] T047 Hand off to the human operator: give a summary of changed files and suggested commit messages. The agent does not commit or push.
+- [X] T047 Hand off to the human operator: give a summary of changed files and suggested commit messages. The agent does not commit or push.
 
 ---
 

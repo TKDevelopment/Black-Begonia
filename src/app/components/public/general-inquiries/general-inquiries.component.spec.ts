@@ -67,7 +67,7 @@ describe('GeneralInquiriesComponent', () => {
     expect(seo.setPageMeta).toHaveBeenCalledWith(
       jasmine.objectContaining({
         title: 'General Floral Inquiry | Black Begonia Florals',
-        url: 'https://blackbegoniaflorals.com/inquiries/general',
+        url: 'https://blackbegoniaflorals.com/inquiries/general/',
       }),
     );
   });

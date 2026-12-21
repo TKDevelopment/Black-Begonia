@@ -8,6 +8,8 @@ import { JsonLdService } from '../../../core/seo/jsonld.service';
 import { SeoService } from '../../../core/seo/seo.service';
 import { WorkshopPublicRepositoryService } from '../../../core/supabase/repositories/workshop-public-repository.service';
 import { AnalyticsActionDirective } from '../../../shared/directives/analytics-action.directive';
+import { siteUrl } from '../../../core/seo/site-url';
+import { requiredRouteMeta } from '../../../core/seo/seo.routes-meta';
 
 @Component({
   selector: 'app-workshops',
@@ -49,16 +51,16 @@ export class WorkshopsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const url = 'https://blackbegoniaflorals.com/workshops';
-    const description = 'Explore upcoming floral workshops from Black Begonia Florals, with dates, venues, themes, and seat availability.';
+    const url = siteUrl('/workshops');
+    const { title, description } = requiredRouteMeta('workshops');
     this.seo.setPageMeta({
-      title: 'Floral Workshops | Black Begonia Florals',
+      title,
       description,
       url,
       keywords: ['floral workshops', 'flower arranging workshop', 'Rhode Island floral workshop'],
     });
     this.jsonLd.setWebPage({
-      name: 'Floral Workshops | Black Begonia Florals',
+      name: title,
       description,
       url,
     });

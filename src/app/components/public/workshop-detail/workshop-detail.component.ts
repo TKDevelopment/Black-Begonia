@@ -18,10 +18,13 @@ import { WorkshopPublicRepositoryService } from '../../../core/supabase/reposito
 import { WorkshopBookingService } from '../../../core/supabase/services/workshop-booking.service';
 import { AnalyticsActionDirective } from '../../../shared/directives/analytics-action.directive';
 
+import { NotFoundComponent } from '../not-found/not-found.component';
+import { siteUrl } from '../../../core/seo/site-url';
+
 @Component({
   selector: 'app-workshop-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, AnalyticsActionDirective],
+  imports: [CommonModule, RouterModule, AnalyticsActionDirective, NotFoundComponent],
   templateUrl: './workshop-detail.component.html',
   styleUrl: './workshop-detail.component.scss',
 })
@@ -149,7 +152,7 @@ export class WorkshopDetailComponent implements OnInit, OnDestroy {
     workshopDate: string | null,
   ): void {
     const route = workshopDate ? `${seriesSlug}/${workshopDate}` : seriesSlug;
-    const url = `https://blackbegoniaflorals.com/workshops/${route}`;
+    const url = siteUrl(`/workshops/${route}`);
     this.seo.setPageMeta({
       title: `${workshop.title} | Black Begonia Florals`,
       description: workshop.advertisingLine,

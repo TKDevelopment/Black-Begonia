@@ -267,6 +267,16 @@ describe('WorkshopDetailComponent', () => {
     }))).toContain('rescheduled');
   });
 
+  it('renders the shared not-found view so the server answers 404', async () => {
+    repository.getByRoute.and.resolveTo(null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.notFound()).toBeTrue();
+    expect(fixture.nativeElement.querySelector('app-not-found')).not.toBeNull();
+  });
+
   it('shows not-found and follows an explicit retained-page redirect outcome', async () => {
     repository.getByRoute.and.resolveTo(null);
     await component.load('missing', '2026-08-15');
@@ -298,7 +308,7 @@ describe('WorkshopDetailComponent', () => {
     await component.load('summer-flowers', '2026-08-14');
 
     expect(seo.setPageMeta).toHaveBeenCalledWith(jasmine.objectContaining({
-      url: 'https://blackbegoniaflorals.com/workshops/summer-flowers/2026-08-14',
+      url: 'https://blackbegoniaflorals.com/workshops/summer-flowers/2026-08-14/',
       type: 'event',
       robots: 'noindex,follow',
     }));

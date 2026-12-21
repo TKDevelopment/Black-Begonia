@@ -1,5 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { siteUrl } from './site-url';
 
 type BreadcrumbItem = { name: string; url: string };
 
@@ -38,6 +39,29 @@ export type WorkshopEventSchemaInput = {
   availability: 'available' | 'limited' | 'sold_out' | 'waitlist_available' | 'closed';
   validFrom?: string | null;
 };
+
+/**
+ * Spec 015 (Draft 5): the 16 approved service areas. Keep this list identical
+ * to the Google Business Profile service areas.
+ */
+export const SERVICE_AREAS: ReadonlyArray<{ name: string; state: string }> = [
+  { name: 'Newport', state: 'Rhode Island' },
+  { name: 'Middletown', state: 'Rhode Island' },
+  { name: 'Portsmouth', state: 'Rhode Island' },
+  { name: 'Jamestown', state: 'Rhode Island' },
+  { name: 'Westerly', state: 'Rhode Island' },
+  { name: 'Charlestown', state: 'Rhode Island' },
+  { name: 'South Kingstown', state: 'Rhode Island' },
+  { name: 'Narragansett', state: 'Rhode Island' },
+  { name: 'North Kingstown', state: 'Rhode Island' },
+  { name: 'Hopkinton', state: 'Rhode Island' },
+  { name: 'Bristol', state: 'Rhode Island' },
+  { name: 'Providence', state: 'Rhode Island' },
+  { name: 'Stonington', state: 'Connecticut' },
+  { name: 'Groton', state: 'Connecticut' },
+  { name: 'Old Lyme', state: 'Connecticut' },
+  { name: 'Boston', state: 'Massachusetts' },
+];
 
 @Injectable({ providedIn: 'root' })
 export class JsonLdService {
@@ -100,7 +124,7 @@ export class JsonLdService {
       organizer: {
         '@type': 'Organization',
         name: 'Black Begonia Florals',
-        url: 'https://blackbegoniaflorals.com',
+        url: siteUrl('/'),
       },
       location: {
         '@type': 'Place',
@@ -132,32 +156,20 @@ export class JsonLdService {
       '@id': 'https://blackbegoniaflorals.com/#florist',
       name: 'Black Begonia Florals',
       image: 'https://blackbegoniaflorals.com/assets/images/og-default.png',
-      url: 'https://blackbegoniaflorals.com',
+      url: siteUrl('/'),
       telephone: '401-871-4996',
       address: {
+        // Spec 015 (D1): a home studio, so town and state only, no street or ZIP.
         '@type': 'PostalAddress',
-        streetAddress: '23 Gilman Rd',
         addressLocality: 'Hope Valley',
         addressRegion: 'RI',
-        postalCode: '02832',
         addressCountry: 'US'
       },
-      areaServed: [
-        'Rhode Island',
-        'Newport',
-        'Watch Hill',
-        'South Kingstown',
-        'Narragansett',
-        'Providence',
-        'Bristol',
-        'Connecticut',
-        'Massachusetts',
-        'New York',
-        'Maine',
-        'New Hampshire',
-        'Vermont',
-        'New England'
-      ],
+      areaServed: SERVICE_AREAS.map(({ name, state }) => ({
+        '@type': 'City',
+        name,
+        containedInPlace: { '@type': 'State', name: state },
+      })),
       sameAs: [
         'https://www.instagram.com/blackbegoniaflorals/',
         'https://www.facebook.com/blackbegoniaflorist'
@@ -214,7 +226,7 @@ export class JsonLdService {
       '@type': 'WebSite',
       '@id': 'https://blackbegoniaflorals.com/#website',
       name: 'Black Begonia Florals',
-      url: 'https://blackbegoniaflorals.com'
+      url: siteUrl('/')
     };
 
     this.setScript('schema-website', data);
@@ -296,7 +308,7 @@ export class JsonLdService {
       provider: {
         '@type': 'Florist',
         name: 'Black Begonia Florals',
-        url: 'https://blackbegoniaflorals.com'
+        url: siteUrl('/')
       },
       areaServed: input.areaServed.map((area) => ({
         '@type': 'Place',
@@ -314,7 +326,7 @@ export class JsonLdService {
   setLocationsHub() {
     this.setWebPage({
       name: 'Locations We Serve | Black Begonia Florals',
-      url: 'https://blackbegoniaflorals.com/locations',
+      url: siteUrl('/locations'),
       description:
         'Explore the locations Black Begonia Florals serves across Rhode Island, Connecticut, Massachusetts, and New England for wedding flowers and floral design.',
       image: 'https://blackbegoniaflorals.com/assets/images/website/1000005134.jpg',
@@ -340,7 +352,7 @@ export class JsonLdService {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
       name: 'Black Begonia Florals Service Locations',
-      url: 'https://blackbegoniaflorals.com/locations',
+      url: siteUrl('/locations'),
       about: {
         '@type': 'Service',
         name: 'Wedding Floral Design'
@@ -349,67 +361,67 @@ export class JsonLdService {
         {
           '@type': 'ListItem',
           position: 1,
-          url: 'https://blackbegoniaflorals.com/locations/newport-ri-wedding-florist',
+          url: siteUrl('/locations/newport-ri-wedding-florist'),
           name: 'Newport RI Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 2,
-          url: 'https://blackbegoniaflorals.com/locations/watch-hill-ri-wedding-florist',
+          url: siteUrl('/locations/watch-hill-ri-wedding-florist'),
           name: 'Watch Hill RI Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 3,
-          url: 'https://blackbegoniaflorals.com/locations/providence-ri-wedding-florist',
+          url: siteUrl('/locations/providence-ri-wedding-florist'),
           name: 'Providence RI Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 4,
-          url: 'https://blackbegoniaflorals.com/locations/bristol-ri-wedding-florist',
+          url: siteUrl('/locations/bristol-ri-wedding-florist'),
           name: 'Bristol RI Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 5,
-          url: 'https://blackbegoniaflorals.com/locations/south-kingstown-ri-wedding-florist',
+          url: siteUrl('/locations/south-kingstown-ri-wedding-florist'),
           name: 'South Kingstown RI Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 6,
-          url: 'https://blackbegoniaflorals.com/locations/narragansett-ri-wedding-florist',
+          url: siteUrl('/locations/narragansett-ri-wedding-florist'),
           name: 'Narragansett RI Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 7,
-          url: 'https://blackbegoniaflorals.com/locations/westerly-ri-wedding-florist',
+          url: siteUrl('/locations/westerly-ri-wedding-florist'),
           name: 'Westerly RI Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 8,
-          url: 'https://blackbegoniaflorals.com/locations/north-kingstown-ri-florist',
+          url: siteUrl('/locations/north-kingstown-ri-florist'),
           name: 'North Kingstown RI Florist'
         },
         {
           '@type': 'ListItem',
           position: 9,
-          url: 'https://blackbegoniaflorals.com/locations/mystic-ct-wedding-florist',
+          url: siteUrl('/locations/mystic-ct-wedding-florist'),
           name: 'Mystic CT Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 10,
-          url: 'https://blackbegoniaflorals.com/locations/stonington-ct-wedding-florist',
+          url: siteUrl('/locations/stonington-ct-wedding-florist'),
           name: 'Stonington CT Wedding Florist'
         },
         {
           '@type': 'ListItem',
           position: 11,
-          url: 'https://blackbegoniaflorals.com/locations/boston-ma-wedding-florist',
+          url: siteUrl('/locations/boston-ma-wedding-florist'),
           name: 'Boston MA Wedding Florist'
         }
       ]

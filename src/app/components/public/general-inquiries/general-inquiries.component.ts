@@ -20,6 +20,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { InquiryMeasurementService } from '../../../core/analytics/inquiry-measurement.service';
 import { AnalyticsOriginContext } from '../../../core/analytics/analytics.models';
 import { safeErrorSummary } from '../../../core/utils/safe-error-summary';
+import { siteUrl } from '../../../core/seo/site-url';
 
 @Component({
   selector: 'app-general-inquiries',
@@ -99,7 +100,7 @@ export class GeneralInquiriesComponent implements OnInit {
       title: 'General Floral Inquiry | Black Begonia Florals',
       description:
         'Reach out to Black Begonia Florals for event flowers, sympathy flowers, subscriptions, and custom floral design inquiries.',
-      url: 'https://blackbegoniaflorals.com/inquiries/general',
+      url: siteUrl('/inquiries/general'),
       image: 'https://blackbegoniaflorals.com/assets/images/og-default.png',
       keywords: [
         'General floral inquiry',
