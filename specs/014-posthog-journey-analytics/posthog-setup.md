@@ -18,18 +18,25 @@ PostHog MCP connection unless marked as a manual step.
 
 ## 2. Reverse proxy and CSP
 
-`public/_redirects` proxies PostHog through the site's own domain:
+PostHog requests go through the site's own domain:
 
 | Path | Target |
 |---|---|
 | `/ingest/static/*` | `https://us-assets.i.posthog.com/static/:splat` |
 | `/ingest/*` | `https://us.i.posthog.com/:splat` |
 
-The rules must be the first lines of `public/_redirects`, forced with `200!`.
-Netlify applies `_redirects` before `netlify.toml`, and its `/* /index.html 200`
-SPA fallback otherwise answers `/ingest/*` itself with the site's HTML and a
-200 status. That was the first deploy's bug: requests "succeeded" but
-nothing reached PostHog.
+**Where the proxy runs**: `src/posthog-proxy.ts`, called first by the SSR
+handler in `src/server.ts`. The Angular runtime serves every path through a
+Netlify Edge Function on `/*`, and Edge Functions run before any
+`_redirects` or `netlify.toml` rule. A redirect-only proxy is never reached:
+the first deploy answered `/ingest/*` with the site's HTML and a 200 status,
+and nothing reached PostHog. The rules at the top of `public/_redirects` are
+only a fallback in case SSR is ever turned off.
+
+The proxy forwards the method, body, query string and the visitor's IP
+(for PostHog's country lookup, as without a proxy). It drops the site's
+cookies, and it answers 502 if PostHog can't be reached rather than
+returning the page HTML.
 
 **Check after any deploy**: in DevTools, the response of `/ingest/e/` must
 be short JSON, not `<!doctype html>`.

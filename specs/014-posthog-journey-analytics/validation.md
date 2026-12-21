@@ -117,6 +117,14 @@
 - **Cause**: the proxy rules were in `netlify.toml`, but Netlify applies
   `public/_redirects` first, and its `/* /index.html 200` SPA fallback
   answered `/ingest/*` with the site's HTML.
-- **Fix**: the proxy rules moved to the top of `public/_redirects` with
-  `200!` and were removed from `netlify.toml`. Waiting on the redeploy to
+- **First fix (did not work)**: the proxy rules moved to the top of
+  `public/_redirects`. The response was still HTML.
+- **Actual cause**: `@netlify/angular-runtime` 3.0.1 serves SSR from an Edge
+  Function on `/*`, which runs before any redirect rule. Only static files
+  and prerendered routes are excluded from it, and the runtime offers no
+  setting to exclude more paths.
+- **Fix**: `src/posthog-proxy.ts` forwards `/ingest/*` to PostHog from
+  inside the SSR handler, before rendering. Covered by
+  `src/posthog-proxy.spec.ts` (5 tests); the type-check is clean, and the
+  production build includes it in `server.mjs`. Waiting on the redeploy to
   verify.
