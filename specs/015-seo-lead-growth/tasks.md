@@ -82,7 +82,7 @@ every sitemap `<loc>` returns 200.
 - [x] T016 [US1] Update scripts/generate-sitemap.cjs per research R8 (slash `<loc>`s for static, location, gallery and workshop routes; throw on fetch failure when `SUPABASE_URL` is set; exclude `seoStatus: 'noindex'` workshops). Depends on T008.
 - [x] T017 [US1] Build check (quickstart §1): run `npm run build:prod` to a scratch output path if `dist/` is locked. Confirm `browser/about/index.html` has a slash canonical and slash internal `href`s, and `browser/locations/newport-ri-wedding-florist/index.html` likewise. Record in validation.md.
 - [x] T018 [US1] Smoke-check CRM navigation under the new serializer (`ng serve`, sign in, move between dashboard, leads and a lead detail; check the reload and back button). Record in validation.md.
-- [ ] T019 [US1] 👤 Cloudflare redirect rule (quickstart §5, research R6). The agent may create it over the Cloudflare connection only after the owner approves it in chat. Record the rule and a one-hop check in validation.md.
+- [x] T019 [US1] 👤 Cloudflare redirect rule (quickstart §5, research R6). The agent may create it over the Cloudflare connection only after the owner approves it in chat. Record the rule and a one-hop check in validation.md.
 
 **Checkpoint**: US1 can ship alone as the MVP.
 
@@ -177,7 +177,7 @@ address and 16 service areas, plus breadcrumbs on the portfolio list.
 - [x] T037 Run the full checks: `npx ng test --watch=false --browsers=ChromeHeadless` (only the 5 known failures allowed), `npm run test:sitemap`, `npx tsc -p tsconfig.app.json --noEmit`, and the T017 build. Record the results in validation.md.
 - [x] T038 Hand off to the human operator: a summary of the changes and a suggested commit message. The agent does not commit or push.
 - [ ] T039 👤 After deploy, the browser checks in quickstart §2 and the Rich Results Test. Record them in validation.md.
-- [ ] T040 After deploy, update the PostHog insight "Paths to a sent inquiry" end point to `https://blackbegoniaflorals.com/inquiries/success/`, and add a deploy annotation to dashboard 2537063 (quickstart §4).
+- [x] T040 After deploy, update the PostHog insight "Paths to a sent inquiry" end point to `https://blackbegoniaflorals.com/inquiries/success/`, and add a deploy annotation to dashboard 2537063 (quickstart §4).
 - [ ] T041 👤 After deploy, Search Console (quickstart §3 step 3): resubmit the sitemap, click Validate fix on each issue (re-run "Page with redirect"), and request indexing for the 8 key pages.
 - [ ] T042 Follow-up checks against the baseline, recorded in validation.md: 4 weeks for SC-001 (redirect and duplicate issues at 0), 60 days for SC-005 (Wedding Services click-through ≥ 3%), 90 days for SC-002 (≥ 30 indexed), 6 months for SC-003 and SC-004.
 

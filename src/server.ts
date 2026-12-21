@@ -2,6 +2,7 @@ import { CommonEngine } from '@angular/ssr/node';
 import { render } from '@netlify/angular-runtime/common-engine.mjs';
 import { proxyPostHog } from './posthog-proxy';
 import { trailingSlashRedirect, withNotFoundStatus } from './server-seo';
+import { withSecurityHeaders } from './security-headers';
 
 const commonEngine = new CommonEngine();
 const runtimeEnv = (
@@ -47,14 +48,20 @@ export async function resolveWorkshopRedirect(
 }
 
 export async function netlifyCommonEngineHandler(request: Request, context: any): Promise<Response> {
-  const url = new URL(request.url);
-
   // Must run before anything else: this Edge Function sees /ingest/* before any
-  // _redirects proxy rule could (spec 014).
+  // _redirects proxy rule could (spec 014). PostHog's own headers pass through as-is.
   const posthogResponse = await proxyPostHog(request, context?.ip);
   if (posthogResponse) {
     return posthogResponse;
   }
+
+  // netlify.toml headers never reach Edge Function responses, so every page
+  // and redirect answered here gets the same security headers (spec 015).
+  return withSecurityHeaders(await handlePage(request, context));
+}
+
+async function handlePage(request: Request, context: any): Promise<Response> {
+  const url = new URL(request.url);
 
   if (url.pathname === '/api/analytics-region') {
     const production = url.origin === 'https://blackbegoniaflorals.com';

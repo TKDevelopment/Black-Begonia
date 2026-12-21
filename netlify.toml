@@ -1,7 +1,10 @@
 [build]
   publish = "dist/black-begonia/browser"
-  command = "node set-env.cts && node scripts/generate-sitemap.cjs && ng build --configuration prod"
+  command = "node scripts/check-security-headers.cjs && node set-env.cts && node scripts/generate-sitemap.cjs && ng build --configuration prod"
 
+# Security headers for static files and prerendered pages. Pages the SSR edge
+# function renders get the same set from src/security-headers.json; keep the
+# two identical (the build runs scripts/check-security-headers.cjs).
 [[headers]]
   for = "/*"
   [headers.values]
@@ -60,6 +63,19 @@
 
 [[headers]]
   for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Angular's build names every script and stylesheet with a content hash
+# (main-ABC12345.js, styles-XYZ98765.css), so a file never changes once
+# published and browsers can keep it for a year (spec 015).
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.css"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
