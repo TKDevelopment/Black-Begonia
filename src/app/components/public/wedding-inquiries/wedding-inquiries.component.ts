@@ -19,6 +19,7 @@ import { CreateWeddingLeadInput } from '../../../core/models/create-wedding-lead
 import { LeadRepositoryService } from '../../../core/supabase/repositories/lead-repository.service';
 import { Router } from '@angular/router';
 import { InquiryMeasurementService } from '../../../core/analytics/inquiry-measurement.service';
+import { safeErrorSummary } from '../../../core/utils/safe-error-summary';
 
 type BudgetOption = {
   label: string;
@@ -275,7 +276,7 @@ export class WeddingInquiriesComponent implements OnInit {
           .insert(rows);
 
         if (urlError) {
-          console.error('[lead_inspiration_urls] insert error:', urlError);
+          console.error('[lead_inspiration_urls] insert error:', safeErrorSummary(urlError));
           this.toast.showToast(
             'Inquiry submitted, but we could not save your inspiration links.',
             'error'
@@ -306,7 +307,7 @@ export class WeddingInquiriesComponent implements OnInit {
 
       this.router.navigate(['/inquiries/success']);
     } catch (err: any) {
-      console.error('Supabase insert error:', err);
+      console.error('Supabase insert error:', safeErrorSummary(err));
 
       if (err?.code === '42501') {
         console.error(
@@ -368,13 +369,12 @@ export class WeddingInquiriesComponent implements OnInit {
           );
         }
 
-        console.log('[send-inquiry-emails] response:', data);
         return;
       } catch (error) {
         lastError = error;
         console.error(
           `[send-inquiry-emails] attempt ${attempt}/${this.inquiryEmailMaxAttempts} failed:`,
-          error
+          safeErrorSummary(error)
         );
 
         if (attempt < this.inquiryEmailMaxAttempts) {
@@ -384,8 +384,8 @@ export class WeddingInquiriesComponent implements OnInit {
     }
 
     console.error(
-      `[send-inquiry-emails] all ${this.inquiryEmailMaxAttempts} attempts failed for lead ${leadId}.`,
-      lastError
+      `[send-inquiry-emails] all ${this.inquiryEmailMaxAttempts} attempts failed.`,
+      safeErrorSummary(lastError)
     );
   }
 

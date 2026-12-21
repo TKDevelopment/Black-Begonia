@@ -8,6 +8,7 @@ import {
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideHttpClient, withFetch } from '@angular/common/http';
+import { providePostHogErrorHandler } from './core/analytics/posthog-error-handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,5 +23,6 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     provideClientHydration(withEventReplay()),
     provideHttpClient(withFetch()),
+    providePostHogErrorHandler(),
   ]
 };
