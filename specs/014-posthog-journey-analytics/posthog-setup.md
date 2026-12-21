@@ -18,12 +18,21 @@ PostHog MCP connection unless marked as a manual step.
 
 ## 2. Reverse proxy and CSP
 
-`netlify.toml` proxies PostHog through the site's own domain:
+`public/_redirects` proxies PostHog through the site's own domain:
 
 | Path | Target |
 |---|---|
 | `/ingest/static/*` | `https://us-assets.i.posthog.com/static/:splat` |
 | `/ingest/*` | `https://us.i.posthog.com/:splat` |
+
+The rules must be the first lines of `public/_redirects`, forced with `200!`.
+Netlify applies `_redirects` before `netlify.toml`, and its `/* /index.html 200`
+SPA fallback otherwise answers `/ingest/*` itself with the site's HTML and a
+200 status. That was the first deploy's bug: requests "succeeded" but
+nothing reached PostHog.
+
+**Check after any deploy**: in DevTools, the response of `/ingest/e/` must
+be short JSON, not `<!doctype html>`.
 
 The CSP allows `https://us.posthog.com` and `https://us-assets.i.posthog.com`
 in `script-src`, `connect-src` and `style-src` (toolbar), plus
