@@ -226,6 +226,18 @@ describe('PostHogClientService', () => {
       expect(result.$set_once!['$initial_current_url']).toBe('https://blackbegoniaflorals.com/');
     });
 
+    it("keeps PostHog's $direct referrer marker instead of turning it into a URL", () => {
+      const result = client.beforeSend(event(
+        '$pageview',
+        { $referrer: '$direct', $referring_domain: '$direct' },
+        { $set_once: { $initial_referrer: '$direct' } },
+      ))!;
+
+      expect(result.properties['$referrer']).toBe('$direct');
+      expect(result.properties['$referring_domain']).toBe('$direct');
+      expect(result.$set_once!['$initial_referrer']).toBe('$direct');
+    });
+
     it('keeps only allow-listed properties on the inquiry conversion', () => {
       const result = client.beforeSend(event('inquiry_submitted', {
         inquiry_type: 'wedding',
