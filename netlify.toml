@@ -73,9 +73,8 @@
     Content-Type = "application/xml; charset=utf-8"
     Cache-Control = "no-cache, no-store, must-revalidate"
 
-# The PostHog /ingest reverse proxy (spec 014) lives in public/_redirects:
-# Netlify applies that file first, so its /* SPA fallback would otherwise
-# swallow /ingest requests.
+# The PostHog /ingest reverse proxy (spec 014) is handled by the SSR Edge
+# Function (src/posthog-proxy.ts), with a fallback in public/_redirects.
 
 [[redirects]]
   from = "/robots.txt"
