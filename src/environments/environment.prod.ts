@@ -10,6 +10,7 @@
         googleClientId: 'undefined',
         googleApiKey: 'undefined',
         ga4MeasurementId: '',
+        posthogProjectKey: '',
         paymentPublicOrigin: 'https://blackbegoniaflorals.com',
         paypalClientId: 'undefined',
         paymentCapabilities: {

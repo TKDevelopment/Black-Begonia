@@ -10,6 +10,8 @@ import { BehaviorSubject, filter, firstValueFrom, Subscription, take } from 'rxj
 import { environment } from '../../../environments/environment';
 import {
   ANALYTICS_PRODUCTION_ORIGIN,
+  POSTHOG_PROJECT_KEY_PATTERN,
+  POSTHOG_TOOLBAR_HASH_MARKER,
   AnalyticsAction,
   AnalyticsCampaignContext,
   AnalyticsEventName,
@@ -31,6 +33,8 @@ import { AnalyticsRoutePolicyService } from './analytics-route-policy.service';
 import { AnalyticsSanitizerService } from './analytics-sanitizer.service';
 import { AnalyticsScrollService } from './analytics-scroll.service';
 import { GoogleAnalyticsClientService } from './google-analytics-client.service';
+import { PostHogClientService } from './posthog-client.service';
+import { posthogEventName } from './posthog-event-map';
 
 @Injectable({ providedIn: 'root' })
 export class WebsiteAnalyticsService {
@@ -41,6 +45,7 @@ export class WebsiteAnalyticsService {
   private readonly routes = inject(AnalyticsRoutePolicyService);
   private readonly sanitizer = inject(AnalyticsSanitizerService);
   private readonly google = inject(GoogleAnalyticsClientService);
+  private readonly posthog = inject(PostHogClientService);
   private readonly scroll = inject(AnalyticsScrollService);
   private readonly browser = isPlatformBrowser(this.platformId);
   private subscriptions = new Subscription();
@@ -55,6 +60,8 @@ export class WebsiteAnalyticsService {
   private previousPage: string | null = null;
   private campaign: AnalyticsCampaignContext = {};
   private readonly workshopMilestones = new Set<string>();
+  /** Page opened from PostHog to show heatmaps: load the toolbar only, capture nothing. */
+  private toolbarRequested = false;
 
   private readonly stateSubject = new BehaviorSubject<AnalyticsRuntimeState>('inactive');
   readonly state$ = this.stateSubject.asObservable();
@@ -66,6 +73,7 @@ export class WebsiteAnalyticsService {
     }
     this.initialized = true;
     this.campaign = this.sanitizer.campaignFromUrl(window.location.href);
+    this.toolbarRequested = window.location.hash.includes(POSTHOG_TOOLBAR_HASH_MARKER);
 
     this.subscriptions.add(
       this.router.events
@@ -80,6 +88,7 @@ export class WebsiteAnalyticsService {
               this.setState('disabled');
               this.scroll.stop();
               this.google.disable();
+              this.posthog.setRoute(false);
             }
             return;
           }
@@ -106,6 +115,7 @@ export class WebsiteAnalyticsService {
     this.subscriptions.unsubscribe();
     this.scroll.stop();
     this.google.disable();
+    this.posthog.suspend();
     this.initialized = false;
     this.setState('inactive');
   }
@@ -229,9 +239,11 @@ export class WebsiteAnalyticsService {
     if (!this.currentRoute.eligible) {
       this.setState('disabled');
       this.google.disable();
+      this.posthog.setRoute(false);
       return;
     }
 
+    this.posthog.setRoute(true, this.canonicalUrl());
     await this.evaluatePermission(event.id, true);
   }
 
@@ -240,19 +252,26 @@ export class WebsiteAnalyticsService {
     if (!this.canAttemptMeasurement()) {
       this.setState('inactive');
       this.google.disable();
+      this.posthog.suspend();
+      return;
+    }
+
+    if (this.toolbarRequested) {
+      // Staff viewing heatmaps: toolbar only, no capture by either provider.
+      this.setState('disabled');
+      this.google.disable();
+      void this.posthog.enableToolbarOnly(environment.posthogProjectKey);
       return;
     }
 
     if (this.preferences.isInternalBrowser() || this.preferences.browserGpcEnabled()) {
-      this.setState('disabled');
-      this.google.disable();
+      this.withdraw('disabled');
       return;
     }
 
     const savedChoice = this.preferences.getChoice();
     if (savedChoice === 'disabled') {
-      this.setState('disabled');
-      this.google.disable();
+      this.withdraw('disabled');
       return;
     }
 
@@ -264,27 +283,30 @@ export class WebsiteAnalyticsService {
     if (!decision || !decision.production) {
       this.setState('failed_closed');
       this.google.disable();
+      this.posthog.suspend();
       return;
     }
     if (decision.gpc) {
-      this.setState('disabled');
-      this.google.disable();
+      this.withdraw('disabled');
       return;
     }
 
     const permitted = savedChoice === 'enabled' || decision.region === 'us';
     if (!permitted) {
-      this.setState('awaiting_opt_in');
-      this.google.disable();
+      this.withdraw('awaiting_opt_in');
       return;
     }
 
     this.setState('loading');
-    const enabled = await this.google.enable(environment.ga4MeasurementId);
+    // Providers are enabled independently: one failing never blocks the other.
+    const [googleEnabled, posthogEnabled] = await Promise.all([
+      this.google.enable(environment.ga4MeasurementId),
+      this.posthogConfigured() ? this.posthog.enable(environment.posthogProjectKey) : Promise.resolve(false),
+    ]);
     if (generation !== this.decisionGeneration) {
       return;
     }
-    if (!enabled) {
+    if (!googleEnabled && !posthogEnabled) {
       this.setState('failed_closed');
       return;
     }
@@ -297,6 +319,13 @@ export class WebsiteAnalyticsService {
     this.scroll.start(() => this.track('scroll', { percent_scrolled: 90 }));
   }
 
+  /** Consent is not (or no longer) given: stop GA4 and opt PostHog out. */
+  private withdraw(state: Extract<AnalyticsRuntimeState, 'disabled' | 'awaiting_opt_in'>): void {
+    this.setState(state);
+    this.google.disable();
+    this.posthog.disable();
+  }
+
   private track(name: AnalyticsEventName, parameters: AnalyticsEventParameters): void {
     if (this.state !== 'enabled' || !this.currentRoute.eligible) {
       return;
@@ -307,6 +336,15 @@ export class WebsiteAnalyticsService {
     });
     if (sanitized) {
       this.google.send(name, sanitized);
+      this.mirrorToPostHog(name, sanitized);
+    }
+  }
+
+  /** Mirrors an already sanitized, consent-gated event to PostHog (contract §3). */
+  private mirrorToPostHog(name: AnalyticsEventName, parameters: AnalyticsEventParameters): void {
+    const event = posthogEventName(name);
+    if (event) {
+      this.posthog.capture(event, parameters);
     }
   }
 
@@ -331,6 +369,7 @@ export class WebsiteAnalyticsService {
     if (this.workshopMilestones.has(key)) return;
     this.workshopMilestones.add(key);
     this.google.send(name, sanitized);
+    this.mirrorToPostHog(name, sanitized);
   }
 
   private quantityBand(quantity: number): WorkshopAnalyticsQuantityBand {
@@ -361,6 +400,8 @@ export class WebsiteAnalyticsService {
     const sanitized = this.sanitizer.sanitizeEvent('page_view', parameters);
     if (sanitized) {
       this.google.send('page_view', sanitized);
+      const { page_location: _location, page_referrer: _referrer, ...posthogProperties } = sanitized;
+      this.posthog.pageview(posthogProperties);
       this.previousPage = location;
       if (this.currentRoute.pageCategory === 'not_found') {
         this.track('not_found', { page_category: 'not_found' });
@@ -372,6 +413,7 @@ export class WebsiteAnalyticsService {
     const data = this.leafAnalyticsData(this.router.routerState.snapshot.root);
     this.currentRoute = this.routes.classify(this.router.url, data);
     if (this.currentRoute.eligible) {
+      this.posthog.setRoute(true, this.canonicalUrl());
       await this.evaluatePermission(-1, true);
     }
   }
@@ -391,9 +433,23 @@ export class WebsiteAnalyticsService {
       this.browser &&
       environment.production === true &&
       window.location.origin === ANALYTICS_PRODUCTION_ORIGIN &&
-      /^G-[A-Z0-9]+$/i.test(environment.ga4MeasurementId) &&
+      (this.googleConfigured() || this.posthogConfigured()) &&
       this.currentRoute.eligible
     );
+  }
+
+  private googleConfigured(): boolean {
+    return /^G-[A-Z0-9]+$/i.test(environment.ga4MeasurementId);
+  }
+
+  private posthogConfigured(): boolean {
+    return POSTHOG_PROJECT_KEY_PATTERN.test(environment.posthogProjectKey ?? '');
+  }
+
+  private canonicalUrl(): string | null {
+    return this.currentRoute.canonicalPath
+      ? `${ANALYTICS_PRODUCTION_ORIGIN}${this.currentRoute.canonicalPath}`
+      : null;
   }
 
   private leafAnalyticsData(snapshot: ActivatedRouteSnapshot): AnalyticsRouteData | null {

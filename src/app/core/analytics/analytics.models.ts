@@ -1,8 +1,15 @@
-export const ANALYTICS_POLICY_VERSION = '2026-07-23';
+// Bumped for spec 014 (PostHog + session replay): a material change, so every visitor is asked again.
+export const ANALYTICS_POLICY_VERSION = '2026-12-20';
 export const ANALYTICS_PREFERENCE_STORAGE_KEY = 'bb.analytics.preference.v1';
 export const ANALYTICS_INTERNAL_BROWSER_STORAGE_KEY = 'bb.analytics.internal-browser.v1';
 export const ANALYTICS_COOKIE_PREFIX = 'bbga';
 export const ANALYTICS_PRODUCTION_ORIGIN = 'https://blackbegoniaflorals.com';
+/** First-party reverse proxy (netlify.toml) in front of PostHog US Cloud ingestion. */
+export const POSTHOG_API_HOST = '/ingest';
+export const POSTHOG_UI_HOST = 'https://us.posthog.com';
+export const POSTHOG_PROJECT_KEY_PATTERN = /^phc_[A-Za-z0-9]+$/;
+/** Hash parameter PostHog uses to launch its toolbar (heatmaps) on the live site. */
+export const POSTHOG_TOOLBAR_HASH_MARKER = '__posthog=';
 
 export type AnalyticsPreferenceChoice = 'enabled' | 'disabled';
 export type AnalyticsRegion = 'us' | 'non_us' | 'unknown';

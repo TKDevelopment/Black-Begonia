@@ -99,4 +99,33 @@ describe('AnalyticsSanitizerService', () => {
     expect(service.normalizePublicContentId(' Autumn-Centerpiece '))
       .toBe('autumn-centerpiece');
   });
+
+  describe('PostHog helpers', () => {
+    it('canonicalizes same-site URLs to the production origin and path', () => {
+      expect(service.canonicalizeUrl('https://blackbegoniaflorals.com/inquiries?email=a@b.com#form'))
+        .toBe('https://blackbegoniaflorals.com/inquiries');
+      expect(service.canonicalizeUrl('/portfolio/spring?x=1'))
+        .toBe('https://blackbegoniaflorals.com/portfolio/spring');
+    });
+
+    it('reduces other sites to their origin and drops unusable values', () => {
+      expect(service.canonicalizeUrl('https://www.google.com/search?q=florist')).toBe('https://www.google.com');
+      expect(service.canonicalizeUrl('mailto:jane@example.com')).toBeNull();
+      expect(service.canonicalizeUrl('')).toBeNull();
+      expect(service.canonicalizeUrl(42)).toBeNull();
+    });
+
+    it('keeps only the pathname of paths', () => {
+      expect(service.canonicalizePath('/about?token=abc#x')).toBe('/about');
+      expect(service.canonicalizePath('about')).toBeNull();
+    });
+
+    it('redacts emails, phone numbers and long tokens from text', () => {
+      expect(service.scrubText('Contact jane.doe+x@example.co.uk or (401) 555-1234'))
+        .toBe('Contact [redacted-email] or [redacted-phone]');
+      expect(service.scrubText('jwt eyJhbGciOi.eyJzdWIiOiIx.abc123 key ' + 'a'.repeat(40)))
+        .toBe('jwt [redacted-token] key [redacted-token]');
+      expect(service.scrubText('Cannot read properties of undefined')).toBe('Cannot read properties of undefined');
+    });
+  });
 });

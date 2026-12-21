@@ -32,6 +32,17 @@ describe('PrivacyPolicyComponent', () => {
     expect(text).toContain('14 months');
   });
 
+  it('discloses PostHog, session recordings, surveys, U.S. hosting, and retention', () => {
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('PostHog');
+    expect(text).toContain('session recordings');
+    expect(text).toContain('hidden in recordings');
+    expect(text).toContain('surveys');
+    expect(text).toContain('stored in the United States');
+    expect(text).toContain('30 days');
+    expect(text).toContain('One choice covers both');
+  });
+
   it('presents the policy in a readable panel over the public floral background', () => {
     const page = fixture.nativeElement.querySelector('.privacy-page') as HTMLElement;
     const panel = fixture.nativeElement.querySelector('.policy-panel') as HTMLElement;

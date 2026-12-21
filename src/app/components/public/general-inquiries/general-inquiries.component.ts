@@ -19,6 +19,7 @@ import { CreateGeneralLeadInput } from '../../../core/models/create-general-lead
 import { ActivatedRoute, Router } from '@angular/router';
 import { InquiryMeasurementService } from '../../../core/analytics/inquiry-measurement.service';
 import { AnalyticsOriginContext } from '../../../core/analytics/analytics.models';
+import { safeErrorSummary } from '../../../core/utils/safe-error-summary';
 
 @Component({
   selector: 'app-general-inquiries',
@@ -216,7 +217,7 @@ export class GeneralInquiriesComponent implements OnInit {
           .insert(rows);
 
         if (urlError) {
-          console.error('[lead_inspiration_urls] insert error:', urlError);
+          console.error('[lead_inspiration_urls] insert error:', safeErrorSummary(urlError));
           this.toast.showToast(
             'Inquiry submitted, but we could not save your inspiration links.',
             'error'
@@ -243,7 +244,7 @@ export class GeneralInquiriesComponent implements OnInit {
       this.toast.showToast('Your inquiry has been submitted successfully!', 'success');
       this.router.navigate(['/inquiries/success']);
     } catch (err: any) {
-      console.error('Supabase insert error:', err);
+      console.error('Supabase insert error:', safeErrorSummary(err));
 
       if (err?.code === '42501') {
         console.error(
@@ -299,13 +300,12 @@ export class GeneralInquiriesComponent implements OnInit {
           );
         }
 
-        console.log('[send-inquiry-emails] response:', data);
         return;
       } catch (error) {
         lastError = error;
         console.error(
           `[send-inquiry-emails] attempt ${attempt}/${this.inquiryEmailMaxAttempts} failed:`,
-          error
+          safeErrorSummary(error)
         );
 
         if (attempt < this.inquiryEmailMaxAttempts) {
@@ -315,8 +315,8 @@ export class GeneralInquiriesComponent implements OnInit {
     }
 
     console.error(
-      `[send-inquiry-emails] all ${this.inquiryEmailMaxAttempts} attempts failed for lead ${leadId}.`,
-      lastError
+      `[send-inquiry-emails] all ${this.inquiryEmailMaxAttempts} attempts failed.`,
+      safeErrorSummary(lastError)
     );
   }
 

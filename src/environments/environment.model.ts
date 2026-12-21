@@ -7,6 +7,7 @@ export interface AppEnvironment {
     googleClientId: string;
     googleApiKey: string;
     ga4MeasurementId: string;
+    posthogProjectKey: string;
     paymentPublicOrigin: string;
     paypalClientId: string;
     paymentCapabilities: {

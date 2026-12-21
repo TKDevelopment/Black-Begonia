@@ -1,0 +1,111 @@
+# Validation Record: 014-posthog-journey-analytics
+
+## Setup
+
+- **T001 Surface (2026-12-20)**: The work touches the public website and
+  cross-cutting `src/app/core/analytics`, `netlify.toml`, environment files and
+  env scripts. CRM, client portal and Supabase are not changed.
+  - The PostHog setup wizard had added CRM-user identification (email and
+    name) to `src/app/core/auth/auth.service.ts`. It was removed because it
+    conflicts with FR-005 and keeps CRM out of scope. A copy is kept in the
+    session scratchpad backup.
+- **T002 Develop changes (2026-12-20)**: The pre-existing uncommitted
+  `develop` changes were stashed on their own, separate from the PostHog
+  wizard edits, as
+  `stash@{0}: develop: COOP header move, frame-ancestors, auth hydration dedupe (pre-PostHog)`.
+  - **Contents**: Cross-Origin-Opener-Policy moved from an `index.html` meta
+    tag to an HTTP header in `netlify.toml`; `frame-ancestors 'none'` added;
+    `AuthService` deduplicates concurrent session hydration.
+  - **Recommendation**: these look like real fixes. Pop the stash on
+    `develop` and commit it separately rather than discarding it.
+- **T005 Dependency**: `posthog-js` 1.467.3 is installed (package.json
+  `^1.368.0`), and package-lock.json is updated.
+
+## Product-owner approvals
+
+- **2026-12-20**: The product owner gave advance approval for:
+  - the consent notice and modal design and wording (T023);
+  - the privacy-policy text (T028);
+  - the survey wording and placement (T039).
+
+  These drafts did not exist yet when approval was given. Approval covers the
+  direction in research.md R12/R15 and contract §6. Final drafts will be
+  shown to the product owner as they are produced. Any material deviation
+  needs re-confirmation.
+- **2026-12-20 (follow-up)**: the product owner confirmed the survey details
+  and added Pinterest, The Knot, WeddingWire and Yelp to the "How did you
+  hear about us?" answers. Billing: free plan, no card on file. The Core Web
+  Vitals baseline will be read after the deploy from GA4's historical
+  (pre-deploy) data.
+
+## PostHog project
+
+- **Project**: 833459 (US Cloud, `https://us.posthog.com`), per `posthog.json`.
+- **Project settings (T037)**: applied over the PostHog MCP connection on
+  2026-12-20. See posthog-setup.md §3 for the full list (recording 100%,
+  5 s minimum, inputs masked, no network headers or bodies, events kept
+  12 months, recordings 30 days).
+- **Surveys (T040)**: both created as drafts, not launched. See surveys.md and
+  posthog-setup.md §4.
+- **T005 Options check**: before_send, person_profiles, maskCapturedNetworkRequestFn, capture_performance, disable_surveys, captureException and opt_out_capturing_by_default all exist in the posthog-js 1.467.3 type definitions.
+
+## Implementation checks
+
+- **T003 Baseline (partial)**: before any spec-014 code, `ng test` ran 997
+  tests with 5 failures, all in CalendarComponent and
+  FloralProposalWorkflowService (unrelated, date-sensitive). Line coverage
+  80.27%. The Core Web Vitals baseline is still to be recorded from GA4 or
+  PageSpeed Insights before the deploy.
+- **T004 Region field**: neither inquiry form has a region field, so
+  `broad_region` is left out of the `inquiry_submitted` allow-list.
+- **T032 Console audit**: the inquiry forms logged full Supabase errors, a
+  lead ID and the email-function response. They now log only
+  `safeErrorSummary(error)` (name, code, status), and the response log is
+  removed.
+- **T033 `ph-no-capture`**: not needed. No public page echoes typed visitor
+  values back into the page, and every input is masked in recordings.
+- **T041 Success page**: no code change. The survey appears bottom-left and
+  doesn't cover the success page's call to action.
+- **Naming**: the error handler file is `posthog-error-handler.ts` (created
+  by the PostHog wizard and adapted), not `analytics-error-handler.ts` as the
+  plan said.
+
+## T042 Test and build (2026-12-20)
+
+- **Full suite**: 1,061 tests, 1,057 pass. The 4–6 failures vary between
+  runs and are all in CalendarComponent, CalendarMiniComponent and
+  FloralProposalWorkflowService, the same unrelated, date-sensitive areas as
+  the baseline. No analytics, consent, privacy-policy or inquiry spec fails.
+- **Targeted**: analytics specs 82/82, analytics-preferences 14/14.
+- **`tsc -p tsconfig.app.json --noEmit`**: clean.
+- **`build:prod`**: compiles and prerenders 24 routes.
+  - `posthog-js` (365 kB) is a lazy chunk loaded only through dynamic
+    `import()`; it is not in the initial bundle.
+  - The server bundle never imports it statically. The dynamic import sits
+    behind `isPlatformBrowser`, so SSR never loads it.
+  - The initial-bundle budget warning (500 kB) comes from the existing app
+    size. analytics-preferences.component.scss is 4.96 kB, 0.96 kB over the
+    4 kB per-component style budget (a warning only, like 11 other
+    components).
+  - Writing to `dist/` failed once with a Windows file lock (EPERM); the
+    check was repeated with a scratch output folder.
+
+## T027 Accessibility (consent UI)
+
+- **Contrast**: primary button white on `#9f4f4b`, about 5.7:1 (raised from
+  `#b8615d`, about 4.3:1). Body text `rgb(68 64 60)` on white passes AA.
+- **Focus**: every control shows a visible ring. The ring was 35%-opacity pink
+  (about 1.3:1); it is now solid `#9f4f4b`, about 5.7:1 (WCAG 1.4.11).
+- **Dialog**: `role="dialog"`, `aria-modal`, labelled by the title and
+  described by the summary. Focus moves into the dialog on open, Tab and
+  Shift+Tab are trapped, Escape closes it, and focus returns to the control
+  that opened it.
+- **Switch**: a native `<button role="switch">` with `aria-checked`, labelled
+  by "Website analytics", and disabled while GPC is active. The GPC message
+  is a `role="status"` region; storage errors use `role="alert"`.
+- **Notice**: an `<aside>` labelled by its title and described by its body,
+  non-modal, so the page stays usable.
+- **Motion**: switch transitions are turned off under
+  `prefers-reduced-motion: reduce`.
+- **To check after the deploy (T044)**: a screen-reader pass (NVDA or
+  VoiceOver) and 200% zoom at 320px width.
