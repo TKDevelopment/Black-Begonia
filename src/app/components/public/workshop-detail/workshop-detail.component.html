@@ -4,11 +4,7 @@
     <h1>Workshop unavailable</h1><p>{{ error() }}</p>
     <a routerLink="/workshops">Browse upcoming workshops</a>
   </div>
-  <div *ngIf="!loading() && notFound()" class="detail-state">
-    <h1>Workshop not found</h1>
-    <p>This date may no longer be public, or the link may be incomplete.</p>
-    <a routerLink="/workshops">Browse upcoming workshops</a>
-  </div>
+  <app-not-found *ngIf="!loading() && notFound()"></app-not-found>
 
   <ng-container *ngIf="!loading() && workshop() as item">
     <div class="detail-shell">

@@ -1,4 +1,5 @@
-// Example route meta config. Import this in your route listener to auto-apply.
+// Static-page metadata. Location pages take theirs from locations.data.ts
+// (LOCATION_PAGES), so they are not repeated here.
 export type RouteMeta = {
   path: string; // app route path as navigated (no leading slash)
   title: string;
@@ -51,7 +52,7 @@ export const ROUTE_META: RouteMeta[] = [
     path: 'portfolio',
     title: 'Wedding Flower Portfolio | Bouquets, Ceremonies & Receptions',
     description:
-      'Explore Black Begonia Florals portfolio of custom wedding flowers: bridal bouquets, ceremony arches, reception centerpieces & event florals throughout New England.',
+      'Real weddings by Black Begonia Florals: bridal bouquets, ceremony arches and reception centerpieces from Newport, Watch Hill and across New England.',
     keywords: [
       'Wedding Flower Portfolio',
       'Wedding Bouquets Gallery',
@@ -86,48 +87,10 @@ export const ROUTE_META: RouteMeta[] = [
     ]
   },
   {
-    path: 'services',
-    title: 'Wedding Florist Services | Floral Design & Event Styling',
-    description:
-      'Full-service wedding florist offering consultations, design boards, custom bouquets, ceremony florals, centerpieces & luxury event styling in New England.',
-    keywords: [
-      'Wedding Florist Services',
-      'Wedding Floral Design',
-      'Bridal Party Bouquets',
-      'Ceremony Flower Installations',
-      'Reception Centerpieces',
-      'Luxury Wedding Flowers',
-      'Event Design New England',
-      'Floral Consultation',
-      'Custom Wedding Florist',
-      'Wedding Flower Packages',
-      'Day-of Wedding Florist',
-      'Full-Service Wedding Florist',
-      'Wedding Design Boards',
-      'Floral Event Styling',
-      'Boutonnieres & Corsages',
-      'Flower Crown Designs',
-      'Ceremony Arch Flowers',
-      'Reception Floral Styling',
-      'Luxury Centerpiece Florist',
-      'Seasonal Floral Design',
-      'Eco-Friendly Wedding Florist',
-      'Rustic Wedding Floral Services',
-      'Modern Wedding Florist',
-      'Boho Wedding Flower Packages',
-      'Classic Floral Services',
-      'Luxury Event Florist RI',
-      'Connecticut Wedding Design',
-      'Massachusetts Event Styling',
-      'Newport Wedding Floral Services',
-      'Providence Floral Services'
-    ]
-  },
-  {
     path: 'services/weddings',
-    title: 'Wedding Florist Services | Floral Design & Event Styling',
+    title: 'Rhode Island Wedding Florist Services | Black Begonia',
     description:
-      'Full-service wedding florist offering consultations, design boards, custom bouquets, ceremony florals, centerpieces & luxury event styling in New England.',
+      'Bouquets, ceremony arches, centerpieces and installations for Newport, Watch Hill and South County weddings. Custom designs from a Rhode Island studio.',
     keywords: [
       'Wedding Florist Services',
       'Wedding Floral Design',
@@ -141,9 +104,9 @@ export const ROUTE_META: RouteMeta[] = [
   },
   {
     path: 'services/general',
-    title: 'Event Florals, Subscriptions & Custom Arrangements | Black Begonia Florals',
+    title: 'Event Flowers & Custom Arrangements | Black Begonia',
     description:
-      'Explore custom floral subscriptions, event flowers, sympathy florals, and installations by Black Begonia Florals across Rhode Island and New England.',
+      'Flowers for showers, rehearsal dinners, corporate events and celebrations across Rhode Island and coastal Connecticut, designed in our studio.',
     keywords: [
       'Event Florals Rhode Island',
       'Floral Subscriptions',
@@ -156,9 +119,9 @@ export const ROUTE_META: RouteMeta[] = [
   },
   {
     path: 'inquiries',
-    title: 'Contact Black Begonia Florals | Book Your Wedding Consultation',
+    title: 'Check Your Wedding Date | Black Begonia Florals',
     description:
-      'Get in touch with Black Begonia Florals to plan your dream wedding flowers in Rhode Island, Connecticut, Massachusetts & New England. Book your consultation today.',
+      'Tell us about your wedding or event and Becca will follow up to check availability and plan a consultation. Serving Rhode Island and coastal CT.',
     keywords: [
       'Contact Wedding Florist',
       'Book Wedding Consultation',
@@ -244,9 +207,9 @@ export const ROUTE_META: RouteMeta[] = [
   },
   {
     path: 'workshops',
-    title: 'Floral Workshops | Black Begonia Florals',
+    title: 'Floral Design Workshops in Rhode Island | Black Begonia',
     description:
-      'Explore floral workshops and educational experiences from Black Begonia Florals.',
+      'Hands-on floral workshops with Becca Shappy: seasonal arrangements, wreaths and design basics in a small, relaxed group. See upcoming dates.',
     keywords: [
       'Floral Workshops',
       'Flower Arranging Workshop',
@@ -267,208 +230,10 @@ export const ROUTE_META: RouteMeta[] = [
       'Read the terms and conditions for Black Begonia Florals.'
   },
   {
-    path: 'locations/newport-ri-wedding-florist',
-    title: 'Newport RI Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a Newport RI wedding florist creating romantic bouquets, ceremony flowers, and refined reception florals for coastal Rhode Island weddings.',
-    keywords: [
-      'Newport RI Wedding Florist',
-      'Newport Wedding Florist',
-      'Newport Wedding Flowers',
-      'Coastal Wedding Florist Rhode Island',
-      'Luxury Wedding Florist Newport RI',
-      'Rhode Island Wedding Florist',
-      'New England Wedding Florist',
-      'Bridal Bouquets Newport RI',
-      'Ceremony Flowers Newport RI',
-      'Reception Flowers Newport RI'
-    ]
-  },
-  {
-    path: 'locations/watch-hill-ri-wedding-florist',
-    title: 'Watch Hill RI Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals creates elegant wedding flowers for Watch Hill RI celebrations, including bouquets, ceremony florals, and reception floral design for coastal weddings.',
-    keywords: [
-      'Watch Hill RI Wedding Florist',
-      'Watch Hill Wedding Florist',
-      'Watch Hill Wedding Flowers',
-      'Coastal Wedding Florist RI',
-      'Luxury Wedding Florist Watch Hill',
-      'Westerly Wedding Florist',
-      'Rhode Island Wedding Florist',
-      'New England Wedding Florist',
-      'Bridal Bouquets Watch Hill',
-      'Ceremony Flowers Watch Hill'
-    ]
-  },
-  {
-    path: 'locations/providence-ri-wedding-florist',
-    title: 'Providence RI Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a Providence RI wedding florist creating refined bouquets, ceremony flowers, and reception florals for city weddings and elegant events.',
-    keywords: [
-      'Providence RI Wedding Florist',
-      'Providence Wedding Florist',
-      'Providence Wedding Flowers',
-      'Rhode Island Wedding Florist',
-      'Luxury Wedding Florist Providence',
-      'City Wedding Florist Rhode Island',
-      'Bridal Bouquets Providence RI',
-      'Ceremony Flowers Providence RI',
-      'Reception Flowers Providence RI',
-      'New England Wedding Florist'
-    ]
-  },
-  {
-    path: 'locations/bristol-ri-wedding-florist',
-    title: 'Bristol RI Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals designs elegant wedding flowers for Bristol RI weddings, including bouquets, ceremony florals, centerpieces, and full floral styling.',
-    keywords: [
-      'Bristol RI Wedding Florist',
-      'Bristol Wedding Florist',
-      'Bristol Wedding Flowers',
-      'Rhode Island Wedding Florist',
-      'Luxury Wedding Florist Bristol RI',
-      'Coastal Wedding Florist Rhode Island',
-      'Bridal Bouquets Bristol RI',
-      'Ceremony Flowers Bristol RI',
-      'Reception Flowers Bristol RI',
-      'New England Wedding Florist'
-    ]
-  },
-  {
-    path: 'locations/south-kingstown-ri-wedding-florist',
-    title: 'South Kingstown RI Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a South Kingstown RI wedding florist designing bouquets, ceremony flowers, and elegant reception florals for Rhode Island weddings.',
-    keywords: [
-      'South Kingstown RI Wedding Florist',
-      'South Kingstown Florist',
-      'South Kingstown Wedding Flowers',
-      'South County Wedding Florist',
-      'Rhode Island Wedding Florist',
-      'Luxury Wedding Florist South Kingstown',
-      'Bridal Bouquets South Kingstown RI',
-      'Ceremony Flowers South Kingstown RI',
-      'Reception Flowers South Kingstown RI',
-      'New England Wedding Florist'
-    ]
-  },
-  {
-    path: 'locations/narragansett-ri-wedding-florist',
-    title: 'Narragansett RI Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a Narragansett RI wedding florist creating coastal bouquets, ceremony flowers, and elegant reception florals for Rhode Island weddings.',
-    keywords: [
-      'Narragansett RI Wedding Florist',
-      'Narragansett Wedding Florist',
-      'Narragansett Wedding Flowers',
-      'Coastal Wedding Florist Rhode Island',
-      'Rhode Island Wedding Florist',
-      'Luxury Wedding Florist Narragansett',
-      'Beach Wedding Flowers Rhode Island',
-      'Bridal Bouquets Narragansett RI',
-      'Ceremony Flowers Narragansett RI',
-      'Reception Flowers Narragansett RI'
-    ]
-  },
-  {
-    path: 'locations/westerly-ri-wedding-florist',
-    title: 'Westerly RI Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a Westerly RI wedding florist creating refined bouquets, ceremony flowers, and elegant reception florals for coastal Rhode Island weddings.',
-    keywords: [
-      'Westerly RI Wedding Florist',
-      'Westerly Wedding Florist',
-      'Westerly Wedding Flowers',
-      'Rhode Island Wedding Florist',
-      'Luxury Wedding Florist Westerly',
-      'Watch Hill Wedding Florist',
-      'Coastal Wedding Florist RI',
-      'Bridal Bouquets Westerly RI',
-      'Ceremony Flowers Westerly RI',
-      'Reception Flowers Westerly RI'
-    ]
-  },
-  {
-    path: 'locations/north-kingstown-ri-florist',
-    title: 'North Kingstown RI Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a North Kingstown RI florist creating wedding flowers, event florals, bouquets, and custom floral design for Rhode Island celebrations.',
-    keywords: [
-      'North Kingstown RI Florist',
-      'North Kingstown Florist',
-      'North Kingstown Wedding Florist',
-      'North Kingstown Wedding Flowers',
-      'Rhode Island Florist',
-      'Rhode Island Wedding Florist',
-      'Custom Floral Design North Kingstown',
-      'Event Florist North Kingstown RI',
-      'Bouquets North Kingstown RI',
-      'Wedding Flowers North Kingstown RI'
-    ]
-  },
-  {
-    path: 'locations/mystic-ct-wedding-florist',
-    title: 'Mystic CT Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a Mystic CT wedding florist creating romantic bouquets, ceremony flowers, and coastal reception florals for Connecticut weddings.',
-    keywords: [
-      'Mystic CT Wedding Florist',
-      'Mystic Wedding Florist',
-      'Mystic Wedding Flowers',
-      'Connecticut Wedding Florist',
-      'Coastal Wedding Florist Connecticut',
-      'Luxury Wedding Florist Mystic CT',
-      'Bridal Bouquets Mystic CT',
-      'Ceremony Flowers Mystic CT',
-      'Reception Flowers Mystic CT',
-      'New England Wedding Florist'
-    ]
-  },
-  {
-    path: 'locations/stonington-ct-wedding-florist',
-    title: 'Stonington CT Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a Stonington CT wedding florist creating elegant bouquets, ceremony flowers, and refined reception florals for Connecticut weddings.',
-    keywords: [
-      'Stonington CT Wedding Florist',
-      'Stonington Wedding Florist',
-      'Stonington Wedding Flowers',
-      'Connecticut Wedding Florist',
-      'Luxury Wedding Florist Stonington CT',
-      'Coastal Wedding Florist Connecticut',
-      'Bridal Bouquets Stonington CT',
-      'Ceremony Flowers Stonington CT',
-      'Reception Flowers Stonington CT',
-      'New England Wedding Florist'
-    ]
-  },
-  {
-    path: 'locations/boston-ma-wedding-florist',
-    title: 'Boston MA Wedding Florist | Black Begonia Florals',
-    description:
-      'Black Begonia Florals is a Boston MA wedding florist creating elegant bouquets, ceremony flowers, and refined reception florals for Massachusetts and New England weddings.',
-    keywords: [
-      'Boston MA Wedding Florist',
-      'Boston Wedding Florist',
-      'Boston Wedding Flowers',
-      'Massachusetts Wedding Florist',
-      'Luxury Wedding Florist Boston MA',
-      'New England Wedding Florist',
-      'Bridal Bouquets Boston MA',
-      'Ceremony Flowers Boston MA',
-      'Reception Flowers Boston MA',
-      'Editorial Wedding Florist Boston'
-    ]
-  },
-  {
     path: 'locations',
-    title: 'Locations We Serve | Rhode Island & New England Wedding Florist',
+    title: 'Wedding Florist in Newport, Watch Hill & Rhode Island',
     description:
-      'Explore the locations Black Begonia Florals serves across Rhode Island, Connecticut, Massachusetts, and New England for wedding flowers and floral design.',
+      'Black Begonia designs wedding flowers across Newport County, South County and coastal Connecticut. See the towns and venues we serve.',
     keywords: [
       'Rhode Island Wedding Florist',
       'New England Wedding Florist',
@@ -484,3 +249,15 @@ export const ROUTE_META: RouteMeta[] = [
   }
 ];
 
+/** Spec 015 (B1): the one source of a static page's title and description. */
+export function routeMeta(path: string): RouteMeta | undefined {
+  const normalized = path.replace(/^\/+|\/+$/g, '').toLowerCase();
+  return ROUTE_META.find((meta) => meta.path.toLowerCase() === normalized);
+}
+
+/** Like routeMeta(), for pages that must have an entry; a missing one is a coding error. */
+export function requiredRouteMeta(path: string): RouteMeta {
+  const meta = routeMeta(path);
+  if (!meta) throw new Error(`No ROUTE_META entry for "${path}"`);
+  return meta;
+}

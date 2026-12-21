@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../core/seo/seo.service';
 import { JsonLdService } from '../../../core/seo/jsonld.service';
 import { AnalyticsActionDirective } from '../../../shared/directives/analytics-action.directive';
+import { siteUrl } from '../../../core/seo/site-url';
+import { requiredRouteMeta } from '../../../core/seo/seo.routes-meta';
 
 type ProcessStep = {
   title: string;
@@ -118,12 +120,11 @@ export class WeddingServicesComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const url = 'https://blackbegoniaflorals.com/services/weddings';
-    const description =
-      'Discover Black Begonia Florals wedding floral services, from bouquets and ceremony flowers to reception centerpieces and large-scale floral installations across Rhode Island and New England.';
+    const url = siteUrl('/services/weddings');
+    const { title, description } = requiredRouteMeta('services/weddings');
 
     this.seo.setPageMeta({
-      title: 'Wedding Florist Services | Black Begonia Florals',
+      title,
       description,
       url,
       image: 'https://blackbegoniaflorals.com/assets/images/website/1000005135.webp',
@@ -147,7 +148,7 @@ export class WeddingServicesComponent implements OnInit {
       keywords: ['Wedding florist services', 'Luxury wedding flowers', 'Rhode Island wedding florist'],
     });
     this.jsonLd.setBreadcrumbs([
-      { name: 'Home', url: 'https://blackbegoniaflorals.com/' },
+      { name: 'Home', url: siteUrl('/') },
       { name: 'Wedding Services', url },
     ]);
     this.jsonLd.setFaq(

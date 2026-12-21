@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { PublicWorkshopOccurrence } from '../../../core/models/workshop';
 import { SeoService } from '../../../core/seo/seo.service';
 import { WorkshopPublicRepositoryService } from '../../../core/supabase/repositories/workshop-public-repository.service';
+import { siteUrl } from '../../../core/seo/site-url';
 
 @Component({
   selector: 'app-workshop-terms-and-conditions',
@@ -58,7 +59,7 @@ export class WorkshopTermsAndConditionsComponent implements OnInit {
         title: `Workshop Terms & Conditions | ${workshop.title}`,
         description: `Booking terms and conditions for ${workshop.title}.`,
         image: workshop.heroImageUrl,
-        url: `https://blackbegoniaflorals.com/workshops/${seriesSlug}/${workshopDate}/terms-and-conditions`,
+        url: siteUrl(`/workshops/${seriesSlug}/${workshopDate}/terms-and-conditions`),
         robots: 'noindex,nofollow',
       });
     } catch {

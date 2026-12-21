@@ -1,3 +1,4 @@
+<app-not-found *ngIf="notFound"></app-not-found>
 <section class="min-h-screen bg-white font-cormorant">
   <ng-container *ngIf="gallery">
     <div class="animate-fade-in">
@@ -10,7 +11,7 @@
           fill
           sizes="100vw"
           class="object-cover object-center"
-          alt="Wedding floral gallery hero"
+          [alt]="gallery.heroAlt"
         />
 
         <!-- Overlay -->
@@ -38,13 +39,20 @@
       </div>
 
       <div class="max-w-screen-xl mx-auto px-6 py-6 md:py-12">
-        <div class="mb-3 md:mb-8">
+        <div class="mb-3 md:mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <p
             routerLink="/portfolio"
             class="text-xl hover:text-[#ea938c] transition-colors cursor-pointer duration-200"
           >
             ← Back to Portfolio
           </p>
+          <a
+            *ngIf="gallery.location as location"
+            [routerLink]="['/locations', location.slug]"
+            class="text-xl hover:text-[#ea938c] transition-colors duration-200"
+          >
+            More {{ location.city }} weddings →
+          </a>
         </div>
 
         <div class="max-w-3xl mx-auto text-center mb-6 md:mb-12" *ngIf="gallery.description">

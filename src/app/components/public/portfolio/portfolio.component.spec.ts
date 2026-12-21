@@ -4,6 +4,7 @@ import { PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { SupabaseService } from '../../../core/supabase/clients/supabase.service';
+import { JsonLdService } from '../../../core/seo/jsonld.service';
 import { PortfolioComponent } from './portfolio.component';
 
 describe('PortfolioComponent', () => {
@@ -11,6 +12,7 @@ describe('PortfolioComponent', () => {
   let fixture: ComponentFixture<PortfolioComponent>;
   let supabaseService: jasmine.SpyObj<SupabaseService>;
   let router: jasmine.SpyObj<Router>;
+  let jsonLd: jasmine.SpyObj<JsonLdService>;
   let galleriesResponse: { data: unknown[] | null; error: unknown };
   let consoleErrorSpy: jasmine.Spy;
 
@@ -62,12 +64,14 @@ describe('PortfolioComponent', () => {
     supabaseService.getClient.and.returnValue(client as never);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     router.navigate.and.resolveTo(true);
+    jsonLd = jasmine.createSpyObj<JsonLdService>('JsonLdService', ['setBreadcrumbs']);
 
     await TestBed.configureTestingModule({
       imports: [PortfolioComponent],
       providers: [
         { provide: SupabaseService, useValue: supabaseService },
         { provide: Router, useValue: router },
+        { provide: JsonLdService, useValue: jsonLd },
         { provide: PLATFORM_ID, useValue: 'browser' },
       ],
     })
@@ -77,6 +81,15 @@ describe('PortfolioComponent', () => {
     consoleErrorSpy = spyOn(console, 'error');
     fixture = TestBed.createComponent(PortfolioComponent);
     component = fixture.componentInstance;
+  });
+
+  it('publishes Home → Portfolio breadcrumbs with slash URLs', async () => {
+    await component.ngOnInit();
+
+    expect(jsonLd.setBreadcrumbs).toHaveBeenCalledWith([
+      { name: 'Home', url: 'https://blackbegoniaflorals.com/' },
+      { name: 'Portfolio', url: 'https://blackbegoniaflorals.com/portfolio/' },
+    ]);
   });
 
   it('loads galleries, featured hero media, and derived chunk/display state', async () => {

@@ -27,6 +27,11 @@ const locationRoutes = [
   'boston-ma-wedding-florist',
 ].map((slug) => ({ url: `/locations/${slug}`, priority: '0.82' }));
 
+// Spec 015: every canonical address ends with a slash (contracts/seo-urls.md §1).
+function withTrailingSlash(url) {
+  return url.endsWith('/') ? url : `${url}/`;
+}
+
 function dateOnly(value, fallback) {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? fallback : parsed.toISOString().slice(0, 10);
@@ -42,7 +47,7 @@ function xmlEscape(value) {
 function toXmlUrl({ url, priority, lastmod }) {
   return `
   <url>
-    <loc>${xmlEscape(`${SITE_URL}${url}`)}</loc>
+    <loc>${xmlEscape(`${SITE_URL}${withTrailingSlash(url)}`)}</loc>
     <lastmod>${xmlEscape(lastmod)}</lastmod>
     <priority>${priority}</priority>
   </url>`;
@@ -59,19 +64,33 @@ async function fetchSupabaseRows(endpoint, env, fetchImpl) {
   return response.json();
 }
 
+// A production build sets SUPABASE_URL; there a missing list must fail the build
+// rather than silently publish a sitemap without galleries or workshops.
+function failOrSkip(env, label, error) {
+  if (env.SUPABASE_URL) {
+    throw new Error(`[sitemap] Failed to fetch ${label}: ${error.message}`);
+  }
+  console.warn(`[sitemap] Failed to fetch ${label}:`, error.message);
+  return [];
+}
+
+function requireSupabaseKey(env) {
+  if (!env.SUPABASE_ANON_KEY) throw new Error('SUPABASE_ANON_KEY is not set');
+}
+
 async function getPortfolioRoutes(env = process.env, fetchImpl = fetch, today = new Date().toISOString().slice(0, 10)) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return [];
+  if (!env.SUPABASE_URL) return [];
   try {
+    requireSupabaseKey(env);
     const endpoint = `${env.SUPABASE_URL}/rest/v1/portfolio_galleries?select=slug,created_at,is_active&is_active=eq.true`;
     const rows = await fetchSupabaseRows(endpoint, env, fetchImpl);
     return rows.filter((row) => row.slug).map((row) => ({
-      url: `/portfolio/${row.slug}`,
+      url: `/portfolio/${row.slug}/`,
       priority: '0.78',
       lastmod: dateOnly(row.created_at, today),
     }));
   } catch (error) {
-    console.warn('[sitemap] Failed to fetch portfolio galleries:', error.message);
-    return [];
+    return failOrSkip(env, 'portfolio galleries', error);
   }
 }
 
@@ -81,23 +100,24 @@ function workshopRoutesFromRows(rows, today) {
     .filter((row) => row.slug
       && (!row.lifecycleStatus || allowed.has(row.lifecycleStatus))
       && row.seoStatus !== 'redirect'
+      && row.seoStatus !== 'noindex'
       && /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/\d{4}-\d{2}-\d{2})?$/.test(row.slug))
     .map((row) => ({
-      url: `/workshops/${row.slug}`,
+      url: `/workshops/${row.slug}/`,
       priority: row.lifecycleStatus === 'completed' ? '0.65' : '0.76',
       lastmod: dateOnly(row.lastmod, today),
     }));
 }
 
 async function getWorkshopRoutes(env = process.env, fetchImpl = fetch, today = new Date().toISOString().slice(0, 10)) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return [];
+  if (!env.SUPABASE_URL) return [];
   try {
+    requireSupabaseKey(env);
     const endpoint = `${env.SUPABASE_URL}/rest/v1/rpc/get_public_workshop_sitemap`;
     const rows = await fetchSupabaseRows(endpoint, env, fetchImpl);
     return workshopRoutesFromRows(rows, today);
   } catch (error) {
-    console.warn('[sitemap] Failed to fetch workshop URLs:', error.message);
-    return [];
+    return failOrSkip(env, 'workshop URLs', error);
   }
 }
 
@@ -126,8 +146,8 @@ async function buildSitemap(options = {}) {
     getWorkshopRoutes(env, fetchImpl, today),
   ]);
   const routes = deduplicateRoutes([
-    ...staticRoutes.map((route) => ({ ...route, lastmod: today })),
-    ...locationRoutes.map((route) => ({ ...route, lastmod: today })),
+    ...staticRoutes.map((route) => ({ ...route, url: withTrailingSlash(route.url), lastmod: today })),
+    ...locationRoutes.map((route) => ({ ...route, url: withTrailingSlash(route.url), lastmod: today })),
     ...portfolioRoutes,
     ...workshopRoutes,
   ]);
@@ -141,6 +161,7 @@ module.exports = {
   buildSitemap,
   createSitemap,
   deduplicateRoutes,
+  getPortfolioRoutes,
   getWorkshopRoutes,
   workshopRoutesFromRows,
 };

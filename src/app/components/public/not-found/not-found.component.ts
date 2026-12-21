@@ -1,7 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
+/**
+ * Not-found view. Besides the visible message it marks the page noindex and
+ * writes the `bb-status` marker that src/server.ts turns into an HTTP 404
+ * (spec 015, contract §3). Pages that render it in place (unknown gallery,
+ * location or workshop) get the same 404 status.
+ */
 @Component({
   selector: 'app-not-found',
   standalone: true,
@@ -19,4 +26,15 @@ import { RouterLink } from '@angular/router';
     </section>
   `,
 })
-export class NotFoundComponent {}
+export class NotFoundComponent implements OnInit, OnDestroy {
+  private readonly meta = inject(Meta);
+
+  ngOnInit(): void {
+    this.meta.updateTag({ name: 'robots', content: 'noindex,nofollow' });
+    this.meta.updateTag({ name: 'bb-status', content: '404' });
+  }
+
+  ngOnDestroy(): void {
+    this.meta.removeTag("name='bb-status'");
+  }
+}

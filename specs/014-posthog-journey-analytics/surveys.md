@@ -90,9 +90,9 @@ cannot delay or affect it (FR-041, SC-009).
 
 ## Status
 
-- Both surveys are created as **drafts** in PostHog project 833459. They are
-  launched after the production deploy and a check that they appear only
-  when analytics is on.
+- Both surveys were **launched on 2026-12-21 at 05:45 UTC** in PostHog
+  project 833459, at the product owner's request, after the production
+  deploy was verified.
 - **Approval**: the product owner approved the wording and placement in
   advance (validation.md). On 2026-12-20 they confirmed the D1a follow-up
   question and the D1b answer list, adding Pinterest, The Knot, WeddingWire

@@ -4,6 +4,7 @@ import { RouterLink } from "@angular/router";
 import { SeoService } from '../../../core/seo/seo.service';
 import { JsonLdService } from '../../../core/seo/jsonld.service';
 import { AnalyticsActionDirective } from '../../../shared/directives/analytics-action.directive';
+import { siteUrl } from '../../../core/seo/site-url';
 
 @Component({
   selector: 'app-landing',
@@ -32,7 +33,7 @@ export class LandingComponent implements OnInit {
       title: 'Black Begonia Florals | Rhode Island Wedding Florist',
       description:
         'Black Begonia Florals creates luxury wedding flowers and fine art floral design across Rhode Island, Newport, Watch Hill, and New England.',
-      url: 'https://blackbegoniaflorals.com/',
+      url: siteUrl('/'),
       image: 'https://blackbegoniaflorals.com/assets/images/og-default.png',
       keywords: [
         'Black Begonia Florals',

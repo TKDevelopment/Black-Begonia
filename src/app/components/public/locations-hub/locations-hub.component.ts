@@ -5,6 +5,8 @@ import { LOCATION_PAGES } from '../locations/locations.data';
 import { SeoService } from '../../../core/seo/seo.service';
 import { JsonLdService } from '../../../core/seo/jsonld.service';
 import { AnalyticsActionDirective } from '../../../shared/directives/analytics-action.directive';
+import { siteUrl } from '../../../core/seo/site-url';
+import { requiredRouteMeta } from '../../../core/seo/seo.routes-meta';
 
 type LocationHubCard = {
   slug: string;
@@ -45,11 +47,11 @@ export class LocationsHubComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    const { title, description } = requiredRouteMeta('locations');
     this.seo.setPageMeta({
-      title: 'Locations We Serve | Rhode Island & New England Wedding Florist',
-      description:
-        'Explore the locations Black Begonia Florals serves across Rhode Island, Connecticut, Massachusetts, and New England for wedding flowers and floral design.',
-      url: 'https://blackbegoniaflorals.com/locations',
+      title,
+      description,
+      url: siteUrl('/locations'),
       image: 'https://blackbegoniaflorals.com/assets/images/website/1000005134.jpg',
       keywords: [
         'Rhode Island Wedding Florist',
@@ -68,8 +70,8 @@ export class LocationsHubComponent implements OnInit {
     this.jsonLd.clearPageSchemas();
     this.jsonLd.setLocationsHub();
     this.jsonLd.setBreadcrumbs([
-      { name: 'Home', url: 'https://blackbegoniaflorals.com/' },
-      { name: 'Locations', url: 'https://blackbegoniaflorals.com/locations' }
+      { name: 'Home', url: siteUrl('/') },
+      { name: 'Locations', url: siteUrl('/locations') }
     ]);
   }
 

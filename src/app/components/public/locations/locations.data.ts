@@ -22,7 +22,13 @@ export type LocationPageData = {
   faqs: { question: string; answer: string }[];
   ctaHeading: string;
   ctaText: string;
+  /** Spec 015 (B3, C3): 0–3 portfolio gallery slugs shown on the page, in order. */
+  featuredGallerySlugs: string[];
+  /** Heading over the featured galleries. Defaults to 'Recent weddings'. */
+  featuredLabel?: FeaturedLabel;
 };
+
+export type FeaturedLabel = 'Recent weddings' | 'Nearby South County weddings' | 'Nearby weddings';
 
 export const LOCATION_PAGES: LocationPageData[] = [
   {
@@ -33,7 +39,8 @@ export const LOCATION_PAGES: LocationPageData[] = [
     title: 'Newport RI Wedding Florist',
     metaTitle: 'Newport RI Wedding Florist | Black Begonia Florals',
     metaDescription:
-      'Black Begonia Florals is a Newport RI wedding florist creating romantic bouquets, ceremony flowers, and refined reception florals for coastal Rhode Island weddings.',
+      'Wedding flowers for Newport mansions, harbor resorts and oceanfront estates. See real Newport weddings and check your date with Black Begonia.',
+    featuredGallerySlugs: ['julianne-james', 'nathan-kirsten', 'marie-brandon'],
     keywords: [
       'Newport RI Wedding Florist',
       'Newport Wedding Florist',
@@ -48,13 +55,13 @@ export const LOCATION_PAGES: LocationPageData[] = [
     ],
     heroImage: 'assets/images/481512519_1171057651690303_421588473930981669_n.jpg',
     heroAlt: 'Luxury wedding florals for a Newport Rhode Island wedding',
-    introHeading: 'Luxury Wedding Florals for Newport Celebrations',
+    introHeading: 'Wedding Flowers for Newport\'s Mansions, Harbors and Cliffs',
     introText:
-      'Black Begonia Florals designs romantic, editorial-inspired wedding flowers for couples getting married in Newport, Rhode Island. From refined bridal bouquets to large-scale ceremony installations and reception centerpieces, every floral design is created to feel intentional, artistic, and deeply personal.',
-    whyHeading: 'Why Couples Choose Black Begonia Florals in Newport',
+      'Newport weddings have a scale all their own: Gilded Age ballrooms, harborfront lawns, and ceremonies set against the open Atlantic. Black Begonia Florals designs bouquets, ceremony pieces and reception florals that hold their own in those settings without losing the soft, garden-gathered feel couples come to us for.',
+    whyHeading: 'Designing for a Newport Wedding',
     whyParagraphs: [
-      'Newport weddings call for florals that feel elevated, coastal, and timeless. We design with the setting in mind, balancing garden-inspired movement with a polished look that complements waterfront venues, historic mansions, tented receptions, and intimate celebrations alike.',
-      'Whether your vision leans soft and romantic, modern and sculptural, or lush and color-forward, we create a floral experience that feels cohesive from the first bouquet to the final reception detail.'
+      'Newport venues reward florals with structure. Grand rooms need height and presence at the tables; oceanfront ceremonies need arrangements built to stand up to the wind off the water. We plan each installation around the space, the season and the light, so it looks as intentional in the last photo of the night as in the first.',
+      'Our studio is in South County, an easy drive across the bridges, so we handle Newport deliveries, setup and breakdown ourselves. We have designed weddings at Newport Harbor Island Resort, at Ocean Cliff, and across the bay at Glen Manor House in Portsmouth.'
     ],
     servicesHeading: 'Wedding Floral Services in Newport',
     services: [
@@ -66,37 +73,37 @@ export const LOCATION_PAGES: LocationPageData[] = [
       'Sweetheart table, escort display, and bar florals',
       'Floral installations for tented and waterfront weddings'
     ],
-    venuesHeading: 'Perfect for Newport Wedding Venues',
+    venuesHeading: 'Newport Settings We Design For',
     venuesIntro:
       'Our floral style pairs beautifully with the elegant coastal atmosphere couples love in Newport. We are an ideal fit for celebrations at venues and settings such as:',
     venueList: [
-      'Oceanfront wedding venues in Newport',
-      'Historic mansion weddings',
-      'Tented private estate celebrations',
-      'Garden ceremony locations',
-      'Downtown Newport receptions'
+      'Newport Harbor Island Resort',
+      'Ocean Cliff',
+      'Glen Manor House, Portsmouth',
+      'Gilded Age mansions and private estates',
+      'Tented waterfront receptions'
     ],
     faqHeading: 'Newport Wedding Florist FAQ',
     faqs: [
       {
-        question: 'Do you design flowers for coastal Newport weddings?',
+        question: 'Do you travel to Newport for setup and breakdown?',
         answer:
-          'Yes. We create floral designs that suit Newport’s coastal setting, whether you want airy, romantic blooms or a more refined luxury floral aesthetic.'
+          'Yes. Delivery, ceremony setup, reception flips and end-of-night breakdown are all handled by our team.'
       },
       {
-        question: 'Can you provide ceremony and reception flowers?',
+        question: 'Can you design for windy, outdoor ceremonies?',
         answer:
-          'Absolutely. We design full wedding florals including bouquets, ceremony flowers, reception centerpieces, and larger floral installations.'
+          'Yes. Ceremony pieces for open waterfront sites are weighted and secured, and we plan bloom choices around the heat and wind.'
       },
       {
-        question: 'Do you serve destination weddings in Newport?',
+        question: 'Do you work with Newport venue coordinators and planners?',
         answer:
-          'Yes. We work with local and destination couples planning weddings in Newport and throughout Rhode Island.'
+          'Always. We coordinate load-in times, venue rules and timelines directly with your planner or venue team.'
       }
     ],
     ctaHeading: 'Planning a Newport Wedding?',
     ctaText:
-      'If you are searching for a Newport RI wedding florist who values artistry, detail, and a romantic editorial feel, we would love to hear more about your celebration.'
+      'Tell us your date and venue, and Becca will follow up with availability and next steps for a design consultation.'
   },
   {
     slug: 'watch-hill-ri-wedding-florist',
@@ -106,7 +113,8 @@ export const LOCATION_PAGES: LocationPageData[] = [
     title: 'Watch Hill RI Wedding Florist',
     metaTitle: 'Watch Hill RI Wedding Florist | Black Begonia Florals',
     metaDescription:
-      'Black Begonia Florals creates elegant wedding flowers for Watch Hill RI celebrations, including bouquets, ceremony florals, and reception floral design for coastal weddings.',
+      'Wedding florals for Ocean House and Watch Hill\'s seaside celebrations, from a studio minutes away. See a real Watch Hill wedding.',
+    featuredGallerySlugs: ['lindsay-matt'],
     keywords: [
       'Watch Hill RI Wedding Florist',
       'Watch Hill Wedding Florist',
@@ -121,13 +129,13 @@ export const LOCATION_PAGES: LocationPageData[] = [
     ],
     heroImage: 'assets/images/website/480770928_1161714895957912_7806770211832974345_n.jpg',
     heroAlt: 'Wedding floral design for a Watch Hill Rhode Island celebration',
-    introHeading: 'Elegant Coastal Wedding Flowers in Watch Hill',
+    introHeading: 'Seaside Wedding Florals for Watch Hill',
     introText:
-      'Black Begonia Florals designs wedding flowers for Watch Hill couples who want their day to feel effortless, refined, and deeply memorable. We create bouquets, ceremony flowers, and reception floral designs that feel elevated without losing softness or movement.',
-    whyHeading: 'A Floral Style That Fits Watch Hill',
+      'Watch Hill weddings are about the view: the Victorian hotels on the hill, the lighthouse point and the long summer light over Little Narragansett Bay. We design wedding flowers that sit naturally in that setting: airy, romantic and refined.',
+    whyHeading: 'A Local Studio for Watch Hill Weddings',
     whyParagraphs: [
-      'Watch Hill weddings often blend coastal beauty with understated luxury. Our floral approach is ideal for that atmosphere, combining texture, movement, and a curated palette that feels natural within seaside spaces.',
-      'From intimate celebrations to larger tented weddings, we design florals that enhance the setting and create a visually cohesive guest experience.'
+      'Our studio is a short drive from Watch Hill, so flowers arrive fresh, and we can be on site early for setup and back for breakdown without the travel charges of an out-of-state team.',
+      'We have designed for weddings at Ocean House and know the rhythm of a Watch Hill weekend, from welcome parties in Westerly to beachside ceremonies and ballroom receptions.'
     ],
     servicesHeading: 'Wedding Floral Services in Watch Hill',
     services: [
@@ -138,37 +146,36 @@ export const LOCATION_PAGES: LocationPageData[] = [
       'Romantic bud vase and candle pairings',
       'Floral design for tented and waterfront receptions'
     ],
-    venuesHeading: 'Designed for Watch Hill Wedding Settings',
+    venuesHeading: 'Watch Hill Settings We Design For',
     venuesIntro:
       'Our wedding flowers are especially well suited for the kinds of celebrations couples plan in and around Watch Hill, including:',
     venueList: [
-      'Oceanfront wedding venues',
-      'Luxury inn and resort weddings',
-      'Private estate celebrations',
-      'Tented coastal receptions',
-      'Intimate garden ceremonies'
+      'Ocean House',
+      'Seaside ceremonies on the Watch Hill shoreline',
+      'Private estates and summer homes',
+      'Welcome parties and rehearsal dinners in nearby Westerly'
     ],
     faqHeading: 'Watch Hill Wedding Florist FAQ',
     faqs: [
       {
-        question: 'Do you provide flowers for seaside weddings in Watch Hill?',
+        question: 'Have you designed weddings at Ocean House?',
         answer:
-          'Yes. We regularly design florals that complement coastal venues and the softer, elegant atmosphere many Watch Hill couples want.'
+          'Yes. You can see Lindsay & Matt\'s Ocean House wedding in our portfolio.'
       },
       {
-        question: 'Can you handle both personal flowers and full reception design?',
+        question: 'Do you help with welcome parties and rehearsal dinners too?',
         answer:
-          'Yes. We can create everything from bouquets and boutonnieres to ceremony florals, centerpieces, and large floral moments.'
+          'Yes. Many Watch Hill couples have us design the whole weekend so the florals feel connected from start to finish.'
       },
       {
-        question: 'Do you serve couples coming in from out of town?',
+        question: 'How far ahead should we book?',
         answer:
-          'Yes. We work with destination couples as well as local clients throughout Rhode Island and New England.'
+          'Summer Saturdays in Watch Hill fill early. Reach out as soon as your venue is set.'
       }
     ],
     ctaHeading: 'Getting Married in Watch Hill?',
     ctaText:
-      'We would love to help bring your floral vision to life with wedding flowers that feel romantic, refined, and true to your celebration.'
+      'Share your date and plans, and Becca will be in touch about availability.'
   },
   {
     slug: 'providence-ri-wedding-florist',
@@ -178,7 +185,8 @@ export const LOCATION_PAGES: LocationPageData[] = [
     title: 'Providence RI Wedding Florist',
     metaTitle: 'Providence RI Wedding Florist | Black Begonia Florals',
     metaDescription:
-      'Black Begonia Florals is a Providence RI wedding florist creating refined bouquets, ceremony flowers, and reception florals for city weddings and elegant events.',
+      'Black Begonia Florals is a Providence RI wedding florist creating refined bouquets, ceremony flowers and reception florals for city weddings and events.',
+    featuredGallerySlugs: [],
     keywords: [
       'Providence RI Wedding Florist',
       'Providence Wedding Florist',
@@ -251,6 +259,7 @@ export const LOCATION_PAGES: LocationPageData[] = [
     metaTitle: 'Bristol RI Wedding Florist | Black Begonia Florals',
     metaDescription:
       'Black Begonia Florals designs elegant wedding flowers for Bristol RI weddings, including bouquets, ceremony florals, centerpieces, and full floral styling.',
+    featuredGallerySlugs: ['melanie-robert'],
     keywords: [
       'Bristol RI Wedding Florist',
       'Bristol Wedding Florist',
@@ -322,7 +331,9 @@ export const LOCATION_PAGES: LocationPageData[] = [
     title: 'South Kingstown RI Wedding Florist',
     metaTitle: 'South Kingstown RI Wedding Florist | Black Begonia Florals',
     metaDescription:
-      'Black Begonia Florals is a South Kingstown RI wedding florist designing bouquets, ceremony flowers, and elegant reception florals for Rhode Island weddings.',
+      'Wedding flowers for South Kingstown farms, barns and seaside venues, from a studio just down the road. Check your date with Black Begonia.',
+    featuredGallerySlugs: ['kaeli-chuck', 'lindsay-matt'],
+    featuredLabel: 'Nearby South County weddings',
     keywords: [
       'South Kingstown RI Wedding Florist',
       'South Kingstown Florist',
@@ -337,13 +348,13 @@ export const LOCATION_PAGES: LocationPageData[] = [
     ],
     heroImage: 'assets/images/472569059_1141950784170444_1745941425849176173_n.jpg',
     heroAlt: 'Romantic wedding florals for a South Kingstown Rhode Island wedding',
-    introHeading: 'Wedding Flowers for South Kingstown and South County',
+    introHeading: 'Wedding Flowers for South Kingstown Farms, Barns and Shorelines',
     introText:
-      'Black Begonia Florals creates custom wedding flowers for South Kingstown couples who want their floral design to feel romantic, natural, and elevated. We design bouquets, ceremony flowers, and reception florals that feel personal to each celebration.',
-    whyHeading: 'A Natural Fit for South County Weddings',
+      'South Kingstown weddings range from rustic farms and barns to saltwater ponds and beachside celebrations in Matunuck and Wakefield. Black Begonia Florals designs natural, garden-inspired florals that suit every one of those settings.',
+    whyHeading: 'Your Neighborhood Wedding Florist',
     whyParagraphs: [
-      'South Kingstown weddings often feature a relaxed coastal feel paired with beautiful natural surroundings. Our floral work complements those settings with movement, texture, and intentional design choices that still feel refined.',
-      'Whether your day is intimate and understated or full and expressive, we create florals that support the atmosphere you want guests to feel.'
+      'South Kingstown is close to home for our studio. That means fresher flowers, flexible delivery times, and a florist who knows the area\'s venues and seasons.',
+      'We love the mix of settings here. A barn reception might call for lush, overflowing tables, a pond-side ceremony for something airy and wild, and we design each one to fit the place.'
     ],
     servicesHeading: 'Wedding Floral Services in South Kingstown',
     services: [
@@ -354,37 +365,36 @@ export const LOCATION_PAGES: LocationPageData[] = [
       'Floral accents for bars, cake tables, and lounge areas',
       'Custom floral design for coastal and tented weddings'
     ],
-    venuesHeading: 'Ideal for South County Wedding Settings',
+    venuesHeading: 'South Kingstown Settings We Design For',
     venuesIntro:
       'Our floral designs work beautifully for South Kingstown weddings and nearby celebrations such as:',
     venueList: [
-      'Coastal venues',
-      'Backyard and private property weddings',
-      'Barn and tented receptions',
-      'Garden-inspired ceremonies',
-      'Beach-adjacent celebrations'
+      'Farm and barn venues',
+      'Pond-side and waterfront ceremonies',
+      'Beachside celebrations in Matunuck',
+      'Private homes and tented receptions in Wakefield and Kingston'
     ],
     faqHeading: 'South Kingstown Wedding Florist FAQ',
     faqs: [
       {
-        question: 'Do you serve South County weddings?',
+        question: 'Do you design for barn and farm weddings?',
         answer:
-          'Yes. We serve South Kingstown and the greater South County area with custom wedding floral design.'
+          'Yes. Lush, garden-style florals are a natural fit for barns, farms and outdoor receptions.'
       },
       {
-        question: 'Can you create flowers for beach or coastal weddings?',
+        question: 'Are you local to South Kingstown?',
         answer:
-          'Yes. We love designing for coastal Rhode Island weddings and tailor each floral palette and style to the setting.'
+          'Yes. Our studio is nearby in Hope Valley.'
       },
       {
-        question: 'Do you offer full wedding floral design?',
+        question: 'Can you work within venue rules for open flames or installations?',
         answer:
-          'Yes. We offer bouquets, ceremony flowers, reception centerpieces, and larger floral moments depending on your needs.'
+          'Yes. We confirm venue guidelines in advance and plan candles and installations to match.'
       }
     ],
-    ctaHeading: 'Searching for a South Kingstown Wedding Florist?',
+    ctaHeading: 'Planning a South Kingstown Wedding?',
     ctaText:
-      'We would love to hear more about your wedding and create florals that feel beautifully suited to your day.'
+      'Tell us about your celebration, and Becca will follow up with availability.'
   },
   {
     slug: 'narragansett-ri-wedding-florist',
@@ -394,7 +404,9 @@ export const LOCATION_PAGES: LocationPageData[] = [
     title: 'Narragansett RI Wedding Florist',
     metaTitle: 'Narragansett RI Wedding Florist | Black Begonia Florals',
     metaDescription:
-      'Black Begonia Florals is a Narragansett RI wedding florist creating coastal bouquets, ceremony flowers, and elegant reception florals for Rhode Island weddings.',
+      'Coastal wedding flowers for Narragansett beach clubs, towers and oceanfront tents, designed in South County. Check your date with Black Begonia.',
+    featuredGallerySlugs: ['kaeli-chuck', 'emily-tim'],
+    featuredLabel: 'Nearby South County weddings',
     keywords: [
       'Narragansett RI Wedding Florist',
       'Narragansett Wedding Florist',
@@ -409,13 +421,13 @@ export const LOCATION_PAGES: LocationPageData[] = [
     ],
     heroImage: 'assets/images/website/1000005137.jpg',
     heroAlt: 'Coastal wedding floral design in Narragansett Rhode Island',
-    introHeading: 'Coastal Wedding Flowers for Narragansett Celebrations',
+    introHeading: 'Coastal Wedding Flowers for Narragansett',
     introText:
-      'Black Begonia Florals designs wedding flowers for Narragansett couples who want a floral experience that feels romantic, elevated, and naturally suited to the Rhode Island coast. From bouquets to ceremony flowers and reception centerpieces, each design is created with intention and artistry.',
-    whyHeading: 'A Natural Fit for Narragansett Weddings',
+      'Narragansett weddings come with salt air built in: ceremonies by the Towers, receptions overlooking the town beach, and tented celebrations along Ocean Road. We design wedding florals that feel relaxed and coastal while still looking polished in every photo.',
+    whyHeading: 'A South County Florist for Narragansett Weddings',
     whyParagraphs: [
-      'Narragansett weddings often call for flowers that feel soft, refined, and inspired by the coast without becoming overly thematic. We create florals that complement ocean views, tented receptions, beach-adjacent venues, and intimate celebrations with a polished editorial feel.',
-      'Our goal is to create floral designs that feel beautiful in the setting, photograph well, and support the overall atmosphere you want guests to experience.'
+      'Narragansett is part of our home region. Our studio is close by in South County, which keeps flowers fresh and setup simple, whether the celebration is at a beach club, a seaside venue or a family home.',
+      'We design with the coast in mind: blooms that hold up in sun and sea breeze, and arrangements scaled for open-air ceremonies and tented receptions.'
     ],
     servicesHeading: 'Wedding Floral Services in Narragansett',
     services: [
@@ -427,37 +439,36 @@ export const LOCATION_PAGES: LocationPageData[] = [
       'Statement flowers for bars, escort displays, and sweetheart tables',
       'Floral design for coastal and tented weddings'
     ],
-    venuesHeading: 'Beautiful for Narragansett Wedding Settings',
+    venuesHeading: 'Narragansett Settings We Design For',
     venuesIntro:
       'Our floral style works beautifully for the kinds of wedding settings couples love in Narragansett, including:',
     venueList: [
-      'Oceanfront wedding venues',
-      'Beach-adjacent ceremonies',
-      'Private property celebrations',
-      'Tented coastal receptions',
-      'Garden-inspired wedding spaces'
+      'Oceanfront ceremonies and beach clubs',
+      'Historic seaside venues near the Towers',
+      'Tented receptions along Ocean Road',
+      'Private homes and backyard celebrations'
     ],
     faqHeading: 'Narragansett Wedding Florist FAQ',
     faqs: [
       {
-        question: 'Do you design flowers for coastal weddings in Narragansett?',
+        question: 'Do you design for beach and oceanfront ceremonies?',
         answer:
-          'Yes. We love creating wedding flowers for Narragansett celebrations and tailor each floral design to fit the coastal setting in a refined and romantic way.'
+          'Yes. Ceremony pieces are built and secured for wind and sand, with bloom choices planned around summer heat.'
       },
       {
-        question: 'Can you provide both ceremony and reception flowers?',
+        question: 'Are you local to Narragansett?',
         answer:
-          'Yes. We offer full wedding floral design including bouquets, ceremony flowers, centerpieces, and larger floral installations.'
+          'Yes. We are based in South County, a short drive away.'
       },
       {
-        question: 'Do you serve nearby South County wedding venues too?',
+        question: 'Do you offer full setup and breakdown?',
         answer:
-          'Yes. We serve Narragansett and nearby South County areas throughout Rhode Island.'
+          'Yes. Our team delivers, sets up and breaks down so you and your family don\'t have to.'
       }
     ],
     ctaHeading: 'Planning a Narragansett Wedding?',
     ctaText:
-      'We would love to create wedding flowers that feel romantic, artful, and perfectly suited to your Rhode Island celebration.'
+      'Share your date and venue, and Becca will be in touch about availability.'
   },
   {
     slug: 'westerly-ri-wedding-florist',
@@ -467,7 +478,8 @@ export const LOCATION_PAGES: LocationPageData[] = [
     title: 'Westerly RI Wedding Florist',
     metaTitle: 'Westerly RI Wedding Florist | Black Begonia Florals',
     metaDescription:
-      'Black Begonia Florals is a Westerly RI wedding florist creating refined bouquets, ceremony flowers, and elegant reception florals for coastal Rhode Island weddings.',
+      'Westerly wedding flowers from a South County studio: inns, taverns and seaside estates. See real Westerly weddings and check your date.',
+    featuredGallerySlugs: ['emily-tim', 'kaeli-chuck', 'lindsay-matt'],
     keywords: [
       'Westerly RI Wedding Florist',
       'Westerly Wedding Florist',
@@ -482,13 +494,13 @@ export const LOCATION_PAGES: LocationPageData[] = [
     ],
     heroImage: 'assets/images/487356093_1191780339618034_6096994124274989070_n.jpg',
     heroAlt: 'Elegant wedding flowers for a Westerly Rhode Island wedding',
-    introHeading: 'Wedding Flowers for Westerly Celebrations',
+    introHeading: 'Westerly Wedding Flowers from a South County Studio',
     introText:
-      'Black Begonia Florals creates wedding flowers for Westerly couples looking for florals that feel romantic, refined, and thoughtfully designed. We bring an editorial, garden-inspired approach to bouquets, ceremony flowers, and reception florals.',
-    whyHeading: 'Designed for Coastal Rhode Island Weddings',
+      'From downtown inns to Misquamicut\'s beaches and the estates of Watch Hill, Westerly has some of the most varied wedding settings in Rhode Island. Black Begonia Florals designs for all of them from our nearby studio.',
+    whyHeading: 'Why Westerly Couples Work with Us',
     whyParagraphs: [
-      'Westerly weddings often combine coastal beauty with a relaxed but elevated atmosphere. Our floral style complements that balance with movement, texture, and carefully chosen blooms that feel elegant without feeling stiff.',
-      'Whether your celebration is intimate or expansive, we create florals that feel cohesive, personal, and beautifully connected to the venue and season.'
+      'Being close by means more than easy delivery. We know these venues, their timelines and their rooms, and we can design arrangements that fit an intimate inn as well as a large tented reception.',
+      'We have designed weddings at the Margin Street Inn, The Haversham Tavern and Ocean House, each with its own palette, from soft whites and blues to rich autumn tones.'
     ],
     servicesHeading: 'Wedding Floral Services in Westerly',
     services: [
@@ -500,37 +512,37 @@ export const LOCATION_PAGES: LocationPageData[] = [
       'Sweetheart table and cake table flowers',
       'Floral design for coastal and estate weddings'
     ],
-    venuesHeading: 'Perfect for Westerly Wedding Settings',
+    venuesHeading: 'Westerly Settings We Design For',
     venuesIntro:
       'Our floral work is especially well suited for Westerly-area celebrations such as:',
     venueList: [
-      'Coastal wedding venues',
-      'Private estate weddings',
-      'Garden ceremonies',
-      'Tented receptions',
-      'Luxury inn and resort celebrations'
+      'Margin Street Inn',
+      'The Haversham Tavern',
+      'Ocean House, Watch Hill',
+      'Misquamicut and beachside celebrations',
+      'Private homes and tented receptions'
     ],
     faqHeading: 'Westerly Wedding Florist FAQ',
     faqs: [
       {
-        question: 'Do you serve weddings in Westerly and nearby Watch Hill?',
+        question: 'Are you local to Westerly?',
         answer:
-          'Yes. We serve Westerly, Watch Hill, and surrounding Rhode Island coastal wedding locations.'
+          'Yes. Our studio is in nearby Hope Valley, so Westerly weddings are close to home for us.'
       },
       {
-        question: 'Can you design flowers for both small and large weddings?',
+        question: 'Do you design for smaller weddings and elopements?',
         answer:
-          'Yes. We create floral designs for intimate celebrations as well as larger weddings needing full floral styling.'
+          'Yes. We design for celebrations of every size, from intimate inn weddings to full-weekend events.'
       },
       {
-        question: 'Do you offer full-service wedding florals?',
+        question: 'Can we see Westerly weddings you\'ve designed?',
         answer:
-          'Yes. We provide bouquets, ceremony flowers, reception centerpieces, and larger floral moments depending on your wedding needs.'
+          'Yes. See Emily & Tim at the Margin Street Inn and Kaeli & Chuck at The Haversham Tavern below.'
       }
     ],
-    ctaHeading: 'Searching for a Westerly Wedding Florist?',
+    ctaHeading: 'Planning a Westerly Wedding?',
     ctaText:
-      'We would love to design flowers that feel elevated, romantic, and beautifully tailored to your celebration.'
+      'Tell us about your day, and Becca will follow up with availability and next steps.'
   },
   {
     slug: 'north-kingstown-ri-florist',
@@ -541,6 +553,7 @@ export const LOCATION_PAGES: LocationPageData[] = [
     metaTitle: 'North Kingstown RI Florist | Black Begonia Florals',
     metaDescription:
       'Black Begonia Florals is a North Kingstown RI florist creating wedding flowers, event florals, bouquets, and custom floral design for Rhode Island celebrations.',
+    featuredGallerySlugs: [],
     keywords: [
       'North Kingstown RI Florist',
       'North Kingstown Florist',
@@ -613,6 +626,8 @@ export const LOCATION_PAGES: LocationPageData[] = [
     metaTitle: 'Mystic CT Wedding Florist | Black Begonia Florals',
     metaDescription:
       'Black Begonia Florals is a Mystic CT wedding florist creating romantic bouquets, ceremony flowers, and coastal reception florals for Connecticut weddings.',
+    featuredGallerySlugs: ['virginia-eddy'],
+    featuredLabel: 'Nearby weddings',
     keywords: [
       'Mystic CT Wedding Florist',
       'Mystic Wedding Florist',
@@ -685,6 +700,8 @@ export const LOCATION_PAGES: LocationPageData[] = [
     metaTitle: 'Stonington CT Wedding Florist | Black Begonia Florals',
     metaDescription:
       'Black Begonia Florals is a Stonington CT wedding florist creating elegant bouquets, ceremony flowers, and refined reception florals for Connecticut weddings.',
+    featuredGallerySlugs: ['virginia-eddy'],
+    featuredLabel: 'Nearby weddings',
     keywords: [
       'Stonington CT Wedding Florist',
       'Stonington Wedding Florist',
@@ -756,7 +773,8 @@ export const LOCATION_PAGES: LocationPageData[] = [
     title: 'Boston MA Wedding Florist',
     metaTitle: 'Boston MA Wedding Florist | Black Begonia Florals',
     metaDescription:
-      'Black Begonia Florals is a Boston MA wedding florist creating elegant bouquets, ceremony flowers, and refined reception florals for Massachusetts and New England weddings.',
+      'Black Begonia Florals is a Boston MA wedding florist creating elegant bouquets, ceremony flowers and refined reception florals for New England weddings.',
+    featuredGallerySlugs: [],
     keywords: [
       'Boston MA Wedding Florist',
       'Boston Wedding Florist',
@@ -824,4 +842,15 @@ export const LOCATION_PAGES: LocationPageData[] = [
 
 export function getLocationPageBySlug(slug: string): LocationPageData | undefined {
   return LOCATION_PAGES.find((page) => page.slug === slug);
+}
+/**
+ * The location page a gallery's "More [City] weddings" link points to: the
+ * first page in LOCATION_PAGES order whose list is "Recent weddings" (the
+ * default label) and contains the slug. "Nearby" lists never claim a gallery.
+ */
+export function locationForGallery(gallerySlug: string): LocationPageData | null {
+  return LOCATION_PAGES.find((page) =>
+    (page.featuredLabel ?? 'Recent weddings') === 'Recent weddings'
+    && page.featuredGallerySlugs.includes(gallerySlug)
+  ) ?? null;
 }

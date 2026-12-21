@@ -1,10 +1,11 @@
 import { Injectable, Inject } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, ActivatedRouteSnapshot } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { SeoService } from './seo.service';
-import { ROUTE_META } from './seo.routes-meta';
+import { routeMeta } from './seo.routes-meta';
 import { DOCUMENT } from '@angular/common';
 import { JsonLdService } from './jsonld.service';
+import { SITE_ORIGIN, siteUrl } from './site-url';
 
 @Injectable({ providedIn: 'root' })
 export class SeoRouteListenerService {
@@ -15,15 +16,18 @@ export class SeoRouteListenerService {
     @Inject(DOCUMENT) private doc: Document
   ) {}
 
-  init(domain = 'https://blackbegoniaflorals.com') {
+  init(domain = SITE_ORIGIN) {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe((e: any) => {
       const urlTree = this.router.parseUrl(e.urlAfterRedirects || e.url);
       const path = (urlTree.root.children['primary']?.segments.map(s => s.path).join('/') || '').toLowerCase();
-      const meta = ROUTE_META.find(m => m.path.toLowerCase() === path);
-      const canonicalUrl = `${domain}${path ? '/' + path : '/'}`;
+      const meta = routeMeta(path);
+      const canonicalUrl = siteUrl(path);
       this.jsonLd.clearPageSchemas();
 
-      if (meta) {
+      if (this.isNotFoundRoute()) {
+        // Spec 015 (A2): never mark the not-found view indexable.
+        this.seo.setPageMeta({ url: canonicalUrl, keywords: [], robots: 'noindex,nofollow' });
+      } else if (meta) {
         this.seo.setPageMeta({
           title: meta.title,
           description: meta.description,
@@ -35,5 +39,13 @@ export class SeoRouteListenerService {
         this.seo.setPageMeta({ url: canonicalUrl, keywords: [] });
       }
     });
+  }
+
+  private isNotFoundRoute(): boolean {
+    let snapshot: ActivatedRouteSnapshot | null | undefined = this.router.routerState?.snapshot?.root;
+    while (snapshot?.firstChild) {
+      snapshot = snapshot.firstChild;
+    }
+    return snapshot?.data?.['analytics']?.pageCategory === 'not_found';
   }
 }

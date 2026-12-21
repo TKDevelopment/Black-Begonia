@@ -5,6 +5,9 @@ import { SupabaseService } from '../../../core/supabase/clients/supabase.service
 import { SeoService } from '../../../core/seo/seo.service';
 import { JsonLdService } from '../../../core/seo/jsonld.service';
 import { WebsiteAnalyticsService } from '../../../core/analytics/website-analytics.service';
+import { siteUrl } from '../../../core/seo/site-url';
+import { NotFoundComponent } from '../not-found/not-found.component';
+import { locationForGallery } from '../locations/locations.data';
 
 interface PortfolioImage {
   image_id: string;
@@ -39,6 +42,9 @@ interface PortfolioGalleryViewModel {
   slug: string;
   coupleNames: string;
   venue: string;
+  heroAlt: string;
+  /** Spec 015 (C3): the location page for "More [City] weddings", if any. */
+  location: { city: string; slug: string } | null;
   coverImage: string;
   heroImage?: string;
   description?: string;
@@ -48,7 +54,7 @@ interface PortfolioGalleryViewModel {
 @Component({
   selector: 'app-portfolio-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, NgOptimizedImage],
+  imports: [CommonModule, RouterLink, NgOptimizedImage, NotFoundComponent],
   templateUrl: './portfolio-detail.component.html',
   styleUrl: './portfolio-detail.component.scss'
 })
@@ -56,6 +62,7 @@ export class PortfolioDetailComponent implements OnInit {
   gallery?: PortfolioGalleryViewModel;
   loading = true;
   errorMessage = '';
+  notFound = false;
 
   loadedImages: Record<string, boolean> = {};
   selectedImage: PortfolioGalleryImageViewModel | null = null;
@@ -103,7 +110,7 @@ export class PortfolioDetailComponent implements OnInit {
       title: 'Black Begonia Florals | Rhode Island Wedding Florist',
       description:
         'Black Begonia Florals creates luxury wedding flowers and fine art floral design across Rhode Island, Newport, Watch Hill, and New England.',
-      url: 'https://blackbegoniaflorals.com/',
+      url: siteUrl('/'),
       image: 'https://blackbegoniaflorals.com/assets/images/og-default.png',
       keywords: [
         'Black Begonia Florals',
@@ -170,6 +177,7 @@ export class PortfolioDetailComponent implements OnInit {
   private async loadGallery(slug: string): Promise<void> {
     this.loading = true;
     this.errorMessage = '';
+    this.notFound = false;
     this.loadedImages = {};
     this.closeImageModal();
 
@@ -188,9 +196,16 @@ export class PortfolioDetailComponent implements OnInit {
         .eq('slug', slug)
         .single();
 
+      if (!galleryRecord && (!galleryError || galleryError.code === 'PGRST116')) {
+        // Spec 015 (A2): unknown gallery renders the not-found view in place so the server answers 404.
+        this.gallery = undefined;
+        this.notFound = true;
+        return;
+      }
+
       if (galleryError || !galleryRecord) {
         console.error('Error fetching gallery:', galleryError);
-        this.router.navigate(['/portfolio']);
+        this.errorMessage = 'Failed to load gallery.';
         return;
       }
 
@@ -232,10 +247,14 @@ export class PortfolioDetailComponent implements OnInit {
     gallery: PortfolioGalleryRecord,
     images: PortfolioImage[]
   ): PortfolioGalleryViewModel {
+    const fallbackAlt = galleryAltText(gallery);
+    const location = locationForGallery(gallery.slug);
     return {
       slug: gallery.slug,
       coupleNames: gallery.couple_names,
       venue: gallery.venue,
+      heroAlt: fallbackAlt,
+      location: location ? { city: location.city, slug: location.slug } : null,
       coverImage: gallery.cover_image_url,
       heroImage: gallery.hero_image_url || gallery.cover_image_url,
       description: gallery.description || '',
@@ -243,14 +262,14 @@ export class PortfolioDetailComponent implements OnInit {
         imageId: img.image_id,
         thumbUrl: img.thumb_url,
         fullUrl: img.full_url,
-        altText: img.alt_text || gallery.couple_names,
+        altText: isPlaceholderAlt(img.alt_text) ? fallbackAlt : (img.alt_text as string).trim(),
         viewOrder: img.view_order
       }))
     };
   }
 
   private applyGallerySeo(gallery: PortfolioGalleryViewModel): void {
-    const url = `https://blackbegoniaflorals.com/portfolio/${gallery.slug}`;
+    const url = siteUrl(`/portfolio/${gallery.slug}`);
     const image = gallery.heroImage || gallery.coverImage;
     const description =
       gallery.description?.trim() ||
@@ -275,8 +294,8 @@ export class PortfolioDetailComponent implements OnInit {
     this.jsonLd.setLocalBusiness();
     this.jsonLd.setWebsite();
     this.jsonLd.setBreadcrumbs([
-      { name: 'Home', url: 'https://blackbegoniaflorals.com/' },
-      { name: 'Portfolio', url: 'https://blackbegoniaflorals.com/portfolio' },
+      { name: 'Home', url: siteUrl('/') },
+      { name: 'Portfolio', url: siteUrl('/portfolio') },
       { name: gallery.coupleNames, url },
     ]);
     this.jsonLd.setPortfolioGallery({
@@ -288,4 +307,18 @@ export class PortfolioDetailComponent implements OnInit {
       images: gallery.images.map((item) => item.fullUrl).filter((item) => !!item),
     });
   }
+}
+
+/** Spec 015 (B4): empty alt text or an upload placeholder ("… gallery image 12"). */
+export function isPlaceholderAlt(altText: string | null | undefined): boolean {
+  const value = altText?.trim() ?? '';
+  return !value || /gallery image \d+$/i.test(value);
+}
+
+/** Spec 015 (B4): the display alt text used when an image has none of its own. */
+export function galleryAltText(gallery: { couple_names: string; venue: string | null }): string {
+  const venue = gallery.venue?.trim();
+  return venue
+    ? `Wedding flowers at ${venue} by Black Begonia Florals`
+    : `${gallery.couple_names} wedding flowers by Black Begonia Florals`;
 }

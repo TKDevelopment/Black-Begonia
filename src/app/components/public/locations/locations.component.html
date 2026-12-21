@@ -1,3 +1,4 @@
+<app-not-found *ngIf="notFound"></app-not-found>
 <section class="min-h-screen bg-[#f7f4f1] text-[#111111] font-cormorant" *ngIf="page as p">
   <div class="relative min-h-[320px] md:min-h-[520px] 2xl:min-h-[650px] overflow-hidden flex items-end">
     <img
@@ -119,6 +120,38 @@
             </p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section *ngIf="featuredGalleries.length" aria-labelledby="featured-galleries-heading">
+      <p class="font-oswald tracking-[0.3em] uppercase text-xs md:text-sm text-[#b36c67] mb-3">
+        Portfolio
+      </p>
+      <h2 id="featured-galleries-heading" class="text-3xl md:text-5xl leading-tight">
+        {{ featuredLabel }}
+      </h2>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-8">
+        <a
+          *ngFor="let gallery of featuredGalleries; trackBy: trackByIndex"
+          [routerLink]="['/portfolio', gallery.slug]"
+          class="featured-gallery group relative block overflow-hidden h-[380px] md:h-[420px] bg-black"
+        >
+          <img
+            [src]="gallery.coverImage"
+            [alt]="gallery.altText"
+            loading="lazy"
+            decoding="async"
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <div class="absolute inset-0 bg-black/35 flex flex-col justify-end p-5 md:p-6 text-white">
+            <p class="text-3xl md:text-4xl leading-tight">{{ gallery.coupleNames }}</p>
+            <p class="mt-2 font-oswald tracking-[0.18em] uppercase text-xs md:text-sm">{{ gallery.venue }}</p>
+            <p class="mt-4 font-oswald tracking-[0.2em] uppercase text-[11px] md:text-xs text-white/85">
+              View gallery →
+            </p>
+          </div>
+        </a>
       </div>
     </section>
 
