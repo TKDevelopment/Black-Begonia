@@ -73,19 +73,9 @@
     Content-Type = "application/xml; charset=utf-8"
     Cache-Control = "no-cache, no-store, must-revalidate"
 
-# PostHog first-party reverse proxy (spec 014): browser requests stay on our own
-# domain; must come before any catch-all.
-[[redirects]]
-  from = "/ingest/static/*"
-  to = "https://us-assets.i.posthog.com/static/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/ingest/*"
-  to = "https://us.i.posthog.com/:splat"
-  status = 200
-  force = true
+# The PostHog /ingest reverse proxy (spec 014) lives in public/_redirects:
+# Netlify applies that file first, so its /* SPA fallback would otherwise
+# swallow /ingest requests.
 
 [[redirects]]
   from = "/robots.txt"

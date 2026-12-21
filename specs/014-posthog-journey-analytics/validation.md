@@ -109,3 +109,14 @@
   `prefers-reduced-motion: reduce`.
 - **To check after the deploy (T044)**: a screen-reader pass (NVDA or
   VoiceOver) and 200% zoom at 320px width.
+
+## First production deploy (2026-12-21)
+
+- `/ingest/e/` and `/ingest/flags/` returned 200, but PostHog received no
+  events (checked with SQL over the last 3 days; no health issues).
+- **Cause**: the proxy rules were in `netlify.toml`, but Netlify applies
+  `public/_redirects` first, and its `/* /index.html 200` SPA fallback
+  answered `/ingest/*` with the site's HTML.
+- **Fix**: the proxy rules moved to the top of `public/_redirects` with
+  `200!` and were removed from `netlify.toml`. Waiting on the redeploy to
+  verify.
