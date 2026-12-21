@@ -406,6 +406,28 @@ serve(async (request) => {
         { status: 200, headers: jsonHeaders },
       );
     }
+    if (!attemptId) {
+      // Not created by a CRM checkout (e.g. in-person "pay by card" sales).
+      // Keep the event as unmatched and acknowledge it so Stripe stops retrying.
+      const unmatched = await db.from("payment_provider_events").upsert({
+        provider: "stripe",
+        provider_event_id: event.id,
+        provider_object_id: providerObjectId,
+        provider_object_type: String(source.object ?? "unknown"),
+        event_type: event.type,
+        event_occurred_at: new Date(Number(event.created) * 1000).toISOString(),
+        signature_verified_at: new Date().toISOString(),
+        payload_digest: payloadDigest,
+        normalized_facts: facts,
+        processing_state: "unmatched",
+        processed_at: new Date().toISOString(),
+      }, { onConflict: "provider,provider_event_id", ignoreDuplicates: true });
+      if (unmatched.error) throw unmatched.error;
+      return new Response(
+        JSON.stringify({ received: true, ignored: true }),
+        { status: 200, headers: jsonHeaders },
+      );
+    }
     const inserted = await db.from("payment_provider_events").upsert({
       provider: "stripe",
       provider_event_id: event.id,
