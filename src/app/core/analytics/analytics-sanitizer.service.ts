@@ -8,6 +8,14 @@ import {
 
 const SAFE_VALUE_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
 const MAX_VALUE_LENGTH = 80;
+const ANALYTICS_SITE_ORIGIN = 'https://blackbegoniaflorals.com';
+const EMAIL_PATTERN = /[\w.%+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}/g;
+const PHONE_PATTERN = /(?:\+?\d{1,2}[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g;
+const TOKEN_PATTERN = /\b(?:eyJ[\w-]+\.[\w-]+\.[\w-]+|[A-Za-z0-9_-]{32,})\b/g;
+
+function globalOrigin(): string | null {
+  return typeof window !== 'undefined' ? window.location.origin : null;
+}
 
 const EVENT_PARAMETERS: Record<AnalyticsEventName, ReadonlySet<string>> = {
   page_view: new Set([
@@ -111,6 +119,44 @@ export class AnalyticsSanitizerService {
     } catch {
       return {};
     }
+  }
+
+  /**
+   * PostHog URL hygiene: same-site URLs become production origin + path (no query,
+   * no fragment); other sites are reduced to their origin; anything else is dropped.
+   */
+  canonicalizeUrl(value: unknown): string | null {
+    if (typeof value !== 'string' || value.trim().length === 0) {
+      return null;
+    }
+    try {
+      const parsed = new URL(value, ANALYTICS_SITE_ORIGIN);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        return null;
+      }
+      if (parsed.origin === ANALYTICS_SITE_ORIGIN || parsed.origin === globalOrigin()) {
+        return `${ANALYTICS_SITE_ORIGIN}${parsed.pathname}`;
+      }
+      return parsed.origin;
+    } catch {
+      return null;
+    }
+  }
+
+  /** PostHog path hygiene: keeps the pathname only. */
+  canonicalizePath(value: unknown): string | null {
+    if (typeof value !== 'string' || !value.startsWith('/')) {
+      return null;
+    }
+    return value.split(/[?#]/, 1)[0] || '/';
+  }
+
+  /** Redacts email addresses, phone numbers and long opaque tokens from free text. */
+  scrubText(value: string): string {
+    return value
+      .replace(EMAIL_PATTERN, '[redacted-email]')
+      .replace(PHONE_PATTERN, '[redacted-phone]')
+      .replace(TOKEN_PATTERN, '[redacted-token]');
   }
 
   normalizePublicContentId(value: string): string | null {

@@ -32,6 +32,7 @@ yarn-error.log
 
 # Miscellaneous
 .env*
+!.env.example
 /.angular/cache
 .sass-cache/
 /connect.lock
@@ -52,3 +53,4 @@ Thumbs.db
 # Supabase CLI cache and local MCP config
 /supabase/.temp/
 /.mcp.json
+.env

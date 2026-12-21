@@ -63,6 +63,14 @@ export class AnalyticsPreferencesComponent implements AfterViewChecked, OnDestro
     return this.state === 'awaiting_opt_in';
   }
 
+  /** Switch state: an explicit choice wins; otherwise on only when the U.S. default is measuring. */
+  get analyticsOn(): boolean {
+    if (this.gpcEnabled || this.internalBrowser) {
+      return false;
+    }
+    return this.choice ? this.choice === 'enabled' : this.state === 'enabled';
+  }
+
   ngAfterViewChecked(): void {
     if (this.open && !this.focusDialog) {
       this.restoreFocusTo = document.activeElement as HTMLElement | null;
@@ -85,9 +93,41 @@ export class AnalyticsPreferencesComponent implements AfterViewChecked, OnDestro
     this.storageError = !this.preferences.setInternalBrowser(excluded);
   }
 
+  /** Opens the dialog from the first-visit notice. */
+  showPreferences(): void {
+    this.open = true;
+  }
+
   close(): void {
+    this.open = false;
     this.closed.emit();
     queueMicrotask(() => this.restoreFocusTo?.focus());
+  }
+
+  /** Keeps Tab / Shift+Tab focus inside the open dialog. */
+  trapFocus(event: Event): void {
+    const panel = this.dialogPanel?.nativeElement;
+    if (!panel || !(event instanceof KeyboardEvent)) {
+      return;
+    }
+    const focusable = Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((element) => element.offsetParent !== null || element === document.activeElement);
+    if (focusable.length === 0) {
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === panel)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   onBackdrop(event: MouseEvent): void {

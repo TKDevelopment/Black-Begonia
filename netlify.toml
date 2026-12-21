@@ -20,7 +20,9 @@
         https://apis.google.com
         https://accounts.google.com
         https://www.googletagmanager.com
-        https://static.cloudflareinsights.com;
+        https://static.cloudflareinsights.com
+        https://us.posthog.com
+        https://us-assets.i.posthog.com;
       connect-src 'self'
         https://*.supabase.co
         https://api.resend.com
@@ -31,9 +33,12 @@
         https://oauth2.googleapis.com
         https://www.google-analytics.com
         https://*.google-analytics.com
-        https://region1.google-analytics.com;
+        https://region1.google-analytics.com
+        https://us.posthog.com
+        https://us-assets.i.posthog.com;
+      worker-src 'self' blob:;
       img-src * blob: data:;
-      style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com;
+      style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://us.posthog.com https://us-assets.i.posthog.com;
       font-src 'self' https://fonts.gstatic.com data:;
       frame-src
         'self'
@@ -67,6 +72,20 @@
   [headers.values]
     Content-Type = "application/xml; charset=utf-8"
     Cache-Control = "no-cache, no-store, must-revalidate"
+
+# PostHog first-party reverse proxy (spec 014): browser requests stay on our own
+# domain; must come before any catch-all.
+[[redirects]]
+  from = "/ingest/static/*"
+  to = "https://us-assets.i.posthog.com/static/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ingest/*"
+  to = "https://us.i.posthog.com/:splat"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/robots.txt"

@@ -9,6 +9,7 @@ export const environment: AppEnvironment = {
     googleClientId: 'default',
     googleApiKey: 'default',
     ga4MeasurementId: '',
+    posthogProjectKey: '',
     paymentPublicOrigin: 'http://localhost:4200',
     paypalClientId: 'default',
     paymentCapabilities: {
