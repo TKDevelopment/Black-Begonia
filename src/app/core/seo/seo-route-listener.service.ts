@@ -7,6 +7,18 @@ import { DOCUMENT } from '@angular/common';
 import { JsonLdService } from './jsonld.service';
 import { SITE_ORIGIN, siteUrl } from './site-url';
 
+/**
+ * Pages that must never appear in search results: sign-in and password
+ * screens, the post-inquiry thank-you page, client payment links, the CRM and
+ * workshop booking flows (spec 015). Matched against the lowercase path
+ * without leading or trailing slashes.
+ */
+const NOINDEX_PATHS = /^(?:login|password-recovery|change-password|inquiries\/success|pay(?:\/.*)?|admin(?:\/.*)?|workshop-booking(?:\/.*)?)$/;
+
+export function isNoindexPath(path: string): boolean {
+  return NOINDEX_PATHS.test(path.replace(/^\/+|\/+$/g, '').toLowerCase());
+}
+
 @Injectable({ providedIn: 'root' })
 export class SeoRouteListenerService {
   constructor(
@@ -26,6 +38,8 @@ export class SeoRouteListenerService {
 
       if (this.isNotFoundRoute()) {
         // Spec 015 (A2): never mark the not-found view indexable.
+        this.seo.setPageMeta({ url: canonicalUrl, keywords: [], robots: 'noindex,nofollow' });
+      } else if (isNoindexPath(path)) {
         this.seo.setPageMeta({ url: canonicalUrl, keywords: [], robots: 'noindex,nofollow' });
       } else if (meta) {
         this.seo.setPageMeta({
