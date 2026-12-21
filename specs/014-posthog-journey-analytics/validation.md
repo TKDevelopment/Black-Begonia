@@ -128,3 +128,32 @@
   `src/posthog-proxy.spec.ts` (5 tests); the type-check is clean, and the
   production build includes it in `server.mjs`. Waiting on the redeploy to
   verify.
+- **Verified after the edge-proxy redeploy (2026-12-21)**: `/ingest/e/` and
+  `/ingest/s/` answer `{"status":"Ok"}`. A test session produced
+  `$pageview` (/, /about, /workshops, /inquiries), `$autocapture` and
+  `cta_clicked`, all with canonical production URLs and no query strings,
+  plus one session recording. The recording covered only public pages
+  (/, /about, /workshops, /inquiries, /inquiries/weddings, /portfolio) and
+  no excluded route. Events took a few minutes to appear in PostHog.
+- **Bug found and fixed**: `$referrer` arrived as
+  `https://blackbegoniaflorals.com/$direct`. The URL scrubber treated
+  PostHog's `$direct` marker as a relative path. `scrubValue` now passes
+  it through unchanged (new test; analytics specs 83/83).
+- **Console errors in the recording**: the Supabase auth lock
+  ("Acquiring an exclusive Navigator LockManager lock … immediately
+  failed") and an `[AuthService] fetchRoles` failure. Not from PostHog:
+  this is the concurrent session hydration that the stashed `develop` fix
+  addresses.
+- **Stash applied (2026-12-21)**: at the product owner's request, the
+  T002 `develop` changes from `stash@{0}` were brought into this branch.
+  - COOP moved from the `index.html` meta tag to a `netlify.toml` header.
+  - `AuthService` deduplicates concurrent session hydration, which fixes the
+    Supabase lock errors seen in the first recording. The stashed version
+    didn't type-check (`session` possibly null); the guard is now
+    `!session || !user`.
+  - `frame-ancestors` is `'self' https://us.posthog.com` rather than the
+    stash's `'none'`, so PostHog's iframe heatmap view can load the site.
+    Every other site is still blocked, and `X-Frame-Options: DENY` stays
+    for older browsers.
+  - Full suite: 1,062 pass; the same 5 unrelated calendar and proposal
+    failures. The stash entry is kept until the human operator drops it.
