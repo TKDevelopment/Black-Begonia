@@ -62,12 +62,12 @@ async function fetchSupabaseRows(endpoint, env, fetchImpl) {
 async function getPortfolioRoutes(env = process.env, fetchImpl = fetch, today = new Date().toISOString().slice(0, 10)) {
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return [];
   try {
-    const endpoint = `${env.SUPABASE_URL}/rest/v1/portfolio_galleries?select=slug,updated_at,is_active&is_active=eq.true`;
+    const endpoint = `${env.SUPABASE_URL}/rest/v1/portfolio_galleries?select=slug,created_at,is_active&is_active=eq.true`;
     const rows = await fetchSupabaseRows(endpoint, env, fetchImpl);
     return rows.filter((row) => row.slug).map((row) => ({
       url: `/portfolio/${row.slug}`,
       priority: '0.78',
-      lastmod: dateOnly(row.updated_at, today),
+      lastmod: dateOnly(row.created_at, today),
     }));
   } catch (error) {
     console.warn('[sitemap] Failed to fetch portfolio galleries:', error.message);

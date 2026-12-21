@@ -9,7 +9,7 @@ begin
  select * into e from public.payment_provider_events where payment_provider_event_id=p_provider_event_id for update;
  if not found then raise exception 'Provider event is unavailable'; end if;
  if e.processing_state in ('processed','duplicate') then return jsonb_build_object('state','duplicate','transactionId',e.payment_transaction_id); end if;
- select * into a from public.payment_checkout_attempts where payment_checkout_attempt_id=coalesce((p_facts->>'attemptId')::uuid,e.payment_checkout_attempt_id) for update;
+ select * into a from public.payment_checkout_attempts where payment_checkout_attempt_id=coalesce(nullif(p_facts->>'attemptId','')::uuid,e.payment_checkout_attempt_id) for update;
  if not found then update public.payment_provider_events set processing_state='unmatched',processed_at=now() where payment_provider_event_id=e.payment_provider_event_id; raise exception 'Payment attempt is unmatched'; end if;
  select * into r from public.payment_requests where payment_request_id=a.payment_request_id for update;
  if upper(coalesce(p_facts->>'currency',''))<>'USD' or v_amount<=0 or (v_kind='receipt' and v_amount<>a.principal_amount) or coalesce(p_facts->>'merchantId','')<>coalesce(p_facts->>'expectedMerchantId',p_facts->>'merchantId','') then raise exception 'Provider amount, currency, or merchant mismatch'; end if;
