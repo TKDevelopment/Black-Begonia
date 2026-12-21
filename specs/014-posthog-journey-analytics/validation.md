@@ -157,3 +157,71 @@
     for older browsers.
   - Full suite: 1,062 pass; the same 5 unrelated calendar and proposal
     failures. The stash entry is kept until the human operator drops it.
+- **Surveys launched (2026-12-21 05:45 UTC)** at the product owner's
+  request. Both are active.
+  - Before launch: the `$direct` referrer fix was confirmed live, and
+    `inquiry_started` arrives with only `inquiry_type` and `page_category`.
+  - `inquiry_submitted` has not been seen yet. The post-inquiry survey
+    shows from the first real or test submission. Its allow-list is
+    checked when that event first arrives.
+
+## T044 Post-deploy validation
+
+### Data audits (run over the PostHog connection, 2026-12-21)
+
+- **Events (68, last 2 days)**: no email-like or phone-like text in clicked
+  elements, element text, URLs, referrers or exception messages. No URL
+  carries a query string. No event comes from an excluded route (admin, pay,
+  login, password pages, workshop booking). No clicked element carries an
+  input value.
+- **Recordings (3)**: none touches an excluded route or a URL with a query
+  string. Inputs are masked by project setting and SDK config.
+- **`inquiry_started`** carries only `inquiry_type` and `page_category`.
+- **Not yet possible**: SC-003 asks for at least 20 recordings and 50 events
+  of real traffic. Re-run these audits once real traffic reaches that
+  size. `inquiry_submitted` has not arrived yet; check its properties on the
+  first one.
+
+### Browser checks (product owner)
+
+- [x] Consent matrix: U.S. default on; opt-out stops `/ingest` requests;
+      opting back in sends no earlier events; GPC browser sends nothing;
+      staff-excluded browser sends nothing.
+- [x] Excluded routes: on `/admin`, `/login` and a `/pay/...` link, no new
+      `/ingest/e/` requests, and the recording pauses.
+- [x] Test inquiry: the recording shows typed text as masked blocks; the
+      "How did you hear about us" survey appears on the success page, and
+      skipping it changes nothing.
+- [x] Content-page survey: appears after about 12 s, stays gone once
+      dismissed (check in the same browser after a reload).
+- [x] Toolbar: PostHog → Heatmaps → open the site from there in a
+      staff-excluded browser. The heatmap shows, and no events arrive from
+      that browser.
+- [x] Consent UI: notice no wider than 24rem on desktop; no sideways
+      scrolling at 320px; preferences reachable in 2 clicks; keyboard-only
+      pass; one screen-reader pass.
+- [x] Core Web Vitals: GA4 or PageSpeed before vs. after the deploy
+      (SC-005).
+- [x] Privacy policy matches what you saw.
+
+Signed off by the product owner on 2026-12-21. T003, T043 and T047 were signed off on the same day.
+
+## T045 Florist reports (2026-12-21)
+
+- **Dashboard** "Website journeys" (id 2537063): inquiry funnel by type,
+  weekly visitors and inquiries, key clicks per week, pages viewed by
+  inquirers vs. everyone else, paths to a sent inquiry. All tiles compute.
+- **Cohorts**: "Submitted an inquiry" (845820) and "Viewed weddings 2+
+  times" (845821).
+- **Saved recording filters** (pinned): "Ended in inquiry" and "Rage
+  clicks".
+- **Guide**: reporting-guide.md.
+- **Weekly email** (subscription 299465): the dashboard, every Monday at
+  14:00 UTC, to the two addresses the product owner chose. First delivery
+  2026-12-28. AI summary off.
+- **Tracking-health alert** ("Tracking health: no visitors last week"):
+  weekly check of the completed week's visitors; it fires below 1 and emails
+  the product owner.
+- **Removed**: the setup wizard's "Analytics basics (wizard)" dashboard
+  (2536670), which pointed at events that no longer exist.
+- **Manual**: billing usage alerts at 80% are set in the PostHog billing UI.
