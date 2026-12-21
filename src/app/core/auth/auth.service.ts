@@ -23,6 +23,8 @@ export class AuthService {
   private readonly stateSubject = new BehaviorSubject<AuthState>(INITIAL_AUTH_STATE);
   private initPromise: Promise<void> | null = null;
   private authListenerRegistered = false;
+  private hydrationVersion = 0;
+  private activeHydration: { key: string; promise: Promise<void> } | null = null;
   private readonly isBrowser: boolean;
 
   readonly state$: Observable<AuthState> = this.stateSubject.asObservable();
@@ -218,10 +220,12 @@ export class AuthService {
     await this.hydrateFromSession(session);
   }
 
-  private async hydrateFromSession(session: Session | null): Promise<void> {
+  private hydrateFromSession(session: Session | null): Promise<void> {
     const user = session?.user ?? null;
 
-    if (!user) {
+    if (!session || !user) {
+      this.hydrationVersion += 1;
+      this.activeHydration = null;
       this.patchState({
         initialized: true,
         loading: false,
@@ -231,19 +235,43 @@ export class AuthService {
         roles: [],
         isInternalUser: false,
       });
-      return;
+      return Promise.resolve();
     }
 
+    const key = `${user.id}:${session.access_token}`;
+    if (this.activeHydration?.key === key) {
+      return this.activeHydration.promise;
+    }
+
+    const version = ++this.hydrationVersion;
     this.patchState({
       session,
       user,
       loading: true,
     });
 
+    const promise = this.loadSessionProfile(session, user, version).finally(() => {
+      if (this.activeHydration?.promise === promise) {
+        this.activeHydration = null;
+      }
+    });
+    this.activeHydration = { key, promise };
+    return promise;
+  }
+
+  private async loadSessionProfile(
+    session: Session,
+    user: User,
+    version: number
+  ): Promise<void> {
     const [profile, roles] = await Promise.all([
       this.fetchProfile(user.id),
       this.fetchRoles(user.id),
     ]);
+
+    if (version !== this.hydrationVersion) {
+      return;
+    }
 
     const isInternalUser = !!profile?.is_active && roles.length > 0;
 

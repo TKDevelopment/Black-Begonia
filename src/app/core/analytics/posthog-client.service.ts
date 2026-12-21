@@ -21,6 +21,7 @@ type ClientMode = 'none' | 'capture' | 'toolbar';
 
 const URL_PROPERTY = /(url|referrer|href)$/i;
 const PATH_PROPERTY = /pathname$/i;
+const DIRECT_REFERRER = '$direct';
 
 /**
  * Consent-gated wrapper around posthog-js (spec 014).
@@ -264,23 +265,30 @@ export class PostHogClientService {
   private scrubProperties(properties: PostHogProperties): PostHogProperties {
     const scrubbed: PostHogProperties = {};
     for (const [key, value] of Object.entries(properties)) {
-      if (URL_PROPERTY.test(key) && typeof value === 'string') {
-        const url = key === '$current_url' && this.canonicalUrl
-          ? this.canonicalUrl
-          : this.sanitizer.canonicalizeUrl(value);
-        if (url) {
-          scrubbed[key] = url;
-        }
-      } else if (PATH_PROPERTY.test(key) && typeof value === 'string') {
-        const path = this.sanitizer.canonicalizePath(value);
-        if (path) {
-          scrubbed[key] = path;
-        }
-      } else {
-        scrubbed[key] = value;
+      const clean = this.scrubValue(key, value);
+      if (clean !== null) {
+        scrubbed[key] = clean;
       }
     }
     return scrubbed;
+  }
+
+  /** Canonicalizes URL and path properties; null drops the property. */
+  private scrubValue(key: string, value: unknown): unknown {
+    // PostHog's "no referrer" marker is not a URL: canonicalizing it would turn it
+    // into a fake same-site path and break direct-traffic attribution.
+    if (typeof value !== 'string' || value === DIRECT_REFERRER) {
+      return value;
+    }
+    if (URL_PROPERTY.test(key)) {
+      return key === '$current_url' && this.canonicalUrl
+        ? this.canonicalUrl
+        : this.sanitizer.canonicalizeUrl(value) || null;
+    }
+    if (PATH_PROPERTY.test(key)) {
+      return this.sanitizer.canonicalizePath(value) || null;
+    }
+    return value;
   }
 
   private scrubException(properties: PostHogProperties): PostHogProperties {
