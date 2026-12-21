@@ -1,0 +1,24 @@
+{
+  "$comment": "Security headers for every page. netlify.toml's [[headers]] for \"/*\" covers static files and prerendered pages; src/security-headers.ts adds the same headers to pages the SSR edge function renders. Change both together: scripts/check-security-headers.cjs fails the build if they differ.",
+  "headers": {
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    "X-Robots-Tag": "all"
+  },
+  "contentSecurityPolicy": [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://js.stripe.com https://cdn.jsdelivr.net https://cdn.jsdelivr.net/npm https://api.resend.com https://*.supabase.co https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com https://us.posthog.com https://us-assets.i.posthog.com",
+    "connect-src 'self' https://*.supabase.co https://api.resend.com https://api.stripe.com https://www.googleapis.com https://content.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://us.posthog.com https://us-assets.i.posthog.com",
+    "worker-src 'self' blob:",
+    "img-src * blob: data:",
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://us.posthog.com https://us-assets.i.posthog.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "frame-src 'self' blob: https://js.stripe.com https://*.supabase.co https://accounts.google.com https://content.googleapis.com https://apis.google.com https://www.google.com https://ogs.google.com",
+    "base-uri 'self'",
+    "form-action 'self' https://accounts.google.com",
+    "frame-ancestors 'self' https://us.posthog.com"
+  ]
+}

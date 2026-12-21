@@ -205,3 +205,125 @@ SC-002 target: 30 or more indexed within 90 days of deploy (baseline 20).
     service areas, no street address, and portfolio breadcrumbs.
 - T038: handoff and suggested commit message given in chat. The agent did
   not commit or push.
+
+## 2026-12-21: Cloudflare redirect rule (T019)
+
+- Owner approved the rule and granted write access to the Cloudflare
+  connection.
+- Previous state: no ruleset in the `http_request_dynamic_redirect` phase
+  (nothing replaced).
+- Created ruleset `37ccb4477e424f04aa66763ad3d2a85e` (version 1), rule
+  `2e9b3409208040c0812465d560b6ad6d`, "Spec 015 R6: http and www to https
+  apex in one hop", enabled:
+  - when `(not ssl) or (http.host eq "www.blackbegoniaflorals.com")`
+  - redirect 301 to `concat("https://blackbegoniaflorals.com", http.request.uri.path)`,
+    query string preserved.
+- The planned expression used `http.request.scheme`, which Cloudflare rejects
+  as an unknown field; `not ssl` is the equivalent and the meaning is
+  unchanged. quickstart.md §5 corrected.
+- Rollback: delete that rule in Rules → Redirect Rules (or delete the
+  ruleset over the API).
+- One-hop browser check: pending (owner, after deploy).
+- One-hop check (owner, browser, 2026-12-21): no-slash and `http`/`www`
+  requests end at the slash address; `/about/` and `/testimonials/` answer
+  200 with no further redirect.
+
+## 2026-12-21: Cloudflare settings review (owner-approved changes)
+
+- Browser Cache TTL: 14400 (4 hours) → 0 ("Respect Existing Headers"), so
+  Netlify's headers decide (year-long for `/assets/`, no-cache for sitemap
+  and robots.txt). Rollback: set it back to 4 hours.
+- Crawler Hints: approved, but the API refuses it for token access (HTTP 405,
+  "Method not allowed for this authentication scheme"). Owner to enable in
+  the dashboard: Caching → Configuration → Crawler Hints.
+- AI search crawlers: no change needed. Block AI bots is off; the zone's AI
+  policies (`ai_search: disabled` = no restriction, `ai_training: disallow`,
+  `ai_user: only_on_ad_pages`) only apply to a Cloudflare-managed robots.txt,
+  which is off. The site's own robots.txt allows all crawlers except
+  `/admin`.
+- Bot Fight Mode: owner chose to keep it on.
+- Crawler Hints: owner enabled it in the dashboard; confirmed over the API
+  (`crawlhints_enabled: true`).
+
+## 2026-12-21: Bot visits to `/$direct` and PostHog cleanup (T040)
+
+- Finding: 4 visitors on 2026-12-21 (05:34–11:03 UTC, Dallas, Chicago,
+  Portland) requested `/$direct` or `/$direct/` and landed on not-found. All
+  four are bots: impossible or outdated browser versions (Chrome 117, 109,
+  "154", "12.246") and viewports larger than their screens. They pulled the
+  `"$direct"` string (PostHog's no-referrer label) out of the JS bundle and
+  requested it as a URL. The server answers it with a 404, so there is no
+  SEO effect.
+- The first two requests (no slash) predate the deploy and the later two
+  (with slash) follow it, which brackets the deploy between 06:34 and 09:39
+  UTC.
+- Owner approved excluding them from reports. Project 833459
+  `test_account_filters` now has two rules:
+  - cohort 845487 "Internal / Test users" not in (unchanged);
+  - person `$initial_current_url` does not contain `$direct` (new).
+  Checked: it removes exactly those 4 of 6 visitors in the last 30 days; no
+  person lacks `$initial_current_url`, so no real visitor is dropped.
+  Rollback: remove that rule in Project settings → Filter out internal and
+  test users.
+- "Filter out internal and test users" switched on for all 7 report insights
+  (15775230–15775234, 15776360, 15776362); previously off on every one, so
+  the filter had no effect on the Monday email. Settings otherwise unchanged.
+- T040: "Paths to a sent inquiry" (4Lt8wzGf) end point is now
+  `https://blackbegoniaflorals.com/inquiries/success/`. Annotation 706638
+  added to dashboard 2537063 at 2026-12-21T09:00Z (deploy time approximate).
+- Note: the alert "Tracking health: no visitors last week" fired at
+  2026-12-21T13:00Z with 0. Expected: the project began collecting on
+  2026-12-21, so the previous full week was empty. Next check 2026-12-28.
+
+## 2026-12-21: Netlify review (owner-approved changes)
+
+- Noindex for private and utility pages, in code (seo-route-listener):
+  `/login/`, `/password-recovery/`, `/change-password/`,
+  `/inquiries/success/`, `/pay/*`, `/admin/*`, `/workshop-booking/*` get
+  `robots: noindex,nofollow`. None of these components set their own
+  metadata, so nothing overrides it. Done in code rather than as a Netlify
+  `X-Robots-Tag` header because Netlify does not apply `netlify.toml`
+  headers to edge-function (SSR) responses (Netlify docs, Custom headers →
+  Limitations).
+- `netlify.toml`: `/*.js` and `/*.css` now `Cache-Control: public,
+  max-age=31536000, immutable`. Checked the build: all 99 root scripts and
+  stylesheets carry a content hash; no unhashed .js/.css outside `/assets/`.
+  Any future unhashed script at the root (for example a service worker) needs
+  its own no-cache rule.
+- Finding, not fixed (out of scope): for the same reason, the security
+  headers in `netlify.toml` (CSP, X-Frame-Options, HSTS) do not reach pages
+  rendered by the edge function. Suggested as a separate follow-up.
+- `ng test`: 1,112 run; failures only the known 4 plus the 2 flaky calendar
+  tests. `tsc`: clean.
+
+## 2026-12-21: Security headers on SSR pages (owner-requested follow-up)
+
+- Problem: `netlify.toml` `[[headers]] for "/*"` reaches static files and
+  the prerendered pages only. Pages the edge function renders (galleries
+  `/portfolio/:slug/`, workshop detail and reserve pages,
+  `/inquiries/success/`, `/pay/*`, `/admin/*`, `/login/`, recovery pages,
+  404s) were sent with no CSP, X-Frame-Options, HSTS, nosniff,
+  Referrer-Policy, COOP or X-Robots-Tag.
+- Fix: one definition, `src/security-headers.json`. `src/security-headers.ts`
+  (`withSecurityHeaders`) adds it to every response from `src/server.ts`
+  (pages, 404s, the trailing-slash 301, the workshop 308,
+  `/api/analytics-region`). A header the handler already set is kept.
+  PostHog `/ingest` proxy responses are returned before the wrapper and are
+  unchanged.
+- Drift guard: `scripts/check-security-headers.cjs` compares netlify.toml's
+  `/*` block with the JSON (whitespace-insensitive, CRLF-safe) and exits 1 on
+  any missing, extra or different header. It runs first in the Netlify build
+  command and as `npm run test:headers`. Checked that it catches a changed
+  CSP source, a removed header and an extra header.
+- Header values unchanged; the CSP is the one already live on prerendered
+  pages. New exposure: admin CRM, `/pay/*` and galleries now run under that
+  CSP for the first time.
+- `src/security-headers.spec.ts`: 6 tests. `ng test`: 1,118 run, 6 failed
+  (the known 4 plus the 2 flaky calendar tests). `tsc` app and spec: clean.
+  Production build: passes; headers bundled in `server/server.mjs`.
+- To verify after deploy (owner, browser DevTools → Network → document
+  request → Response headers): `/portfolio/emily-tim/` and a 404 path show
+  `Content-Security-Policy` and `Strict-Transport-Security`. Then use the
+  admin CRM (Google Calendar sync, proposals), open a `/pay/` link (Stripe)
+  and the PostHog toolbar, watching the Console for "Refused to ... Content
+  Security Policy" errors.

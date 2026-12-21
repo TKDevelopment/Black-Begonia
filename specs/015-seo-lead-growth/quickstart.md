@@ -58,7 +58,8 @@ street address, and breadcrumbs.
 ## 5. Cloudflare rule (R6)
 
 Rules → Redirect Rules → Create (Single Redirect):
-- **When**: `(http.request.scheme eq "http") or (http.host eq "www.blackbegoniaflorals.com")`
+- **When**: `(not ssl) or (http.host eq "www.blackbegoniaflorals.com")`
+  (`http.request.scheme` is not a valid field; `not ssl` means plain http)
 - **Then**: Dynamic, expression
   `concat("https://blackbegoniaflorals.com", http.request.uri.path)`, status
   301, preserve query string.
