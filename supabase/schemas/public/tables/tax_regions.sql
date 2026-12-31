@@ -20,3 +20,10 @@ create index IF not exists idx_tax_regions_active on public.tax_regions using bt
 create trigger trg_tax_regions_set_updated_at BEFORE
 update on tax_regions for EACH row
 execute FUNCTION set_updated_at ();
+
+-- Access boundary
+alter table public.tax_regions enable row level security;
+revoke all on public.tax_regions from public, anon;
+create policy tax_regions_internal_all on public.tax_regions for all to authenticated
+using ((select public.is_internal_crm_user()))
+with check ((select public.is_internal_crm_user()));

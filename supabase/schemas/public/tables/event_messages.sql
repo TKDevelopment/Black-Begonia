@@ -36,3 +36,8 @@ create index IF not exists idx_email_messages_related on public.email_messages u
 create index IF not exists idx_email_messages_to_email on public.email_messages using btree (to_email) TABLESPACE pg_default;
 
 create index IF not exists idx_email_messages_created_at on public.email_messages using btree (created_at desc) TABLESPACE pg_default;
+
+-- Access boundary
+-- Edge Functions only (service_role); no browser role has access.
+alter table public.email_messages enable row level security;
+revoke all on public.email_messages from public, anon, authenticated;

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { v4 as uuidv4 } from 'uuid';
 import { Lead } from '../../models/lead';
 import { SupabaseService } from '../clients/supabase.service';
 import { CreateGeneralLeadInput } from '../../models/create-general-lead-input';
@@ -9,6 +10,9 @@ import {
   resolveFloralServiceDatabaseValue,
 } from '../../floral-services/floral-service-catalog';
 import { normalizeDateOnly } from '../../utils/date-only';
+
+/** Only the id is known to the caller: public visitors may insert leads, not read them. */
+export type CreatedLead = Pick<Lead, 'lead_id'>;
 
 @Injectable({
   providedIn: 'root',
@@ -92,7 +96,7 @@ export class LeadRepositoryService {
     return data as Lead;
   }
 
-  async createGeneralLead(payload: CreateGeneralLeadInput): Promise<Lead> {
+  async createGeneralLead(payload: CreateGeneralLeadInput): Promise<CreatedLead> {
     const normalizedPayload = {
       service_type: this.normalizeServiceType(payload.service_type, 'general'),
       event_type: 'general',
@@ -106,22 +110,10 @@ export class LeadRepositoryService {
       source: normalizeLeadSource(payload.source),
     };
 
-    const { data, error } = await this.supabaseService
-      .getClient()
-      .from('leads')
-      .insert(normalizedPayload)
-      .select(this.leadSelect)
-      .single();
-
-    if (error) {
-      console.error('[LeadRepositoryService] createGeneralLead error:', error);
-      throw error;
-    }
-
-    return data as Lead;
+    return this.insertLead(normalizedPayload, 'createGeneralLead');
   }
 
-  async createWeddingLead(payload: CreateWeddingLeadInput): Promise<Lead> {
+  async createWeddingLead(payload: CreateWeddingLeadInput): Promise<CreatedLead> {
     const normalizedPayload = {
       service_type: this.normalizeServiceType(payload.service_type, 'wedding'),
       event_type: 'wedding',
@@ -160,19 +152,29 @@ export class LeadRepositoryService {
       source: normalizeLeadSource(payload.source),
     };
 
-    const { data, error } = await this.supabaseService
+    return this.insertLead(normalizedPayload, 'createWeddingLead');
+  }
+
+  /**
+   * Generates the id here and inserts without .select(): returning the row would
+   * require anonymous SELECT access to every lead.
+   */
+  private async insertLead(
+    payload: Record<string, unknown>,
+    operation: string
+  ): Promise<CreatedLead> {
+    const lead_id = uuidv4();
+    const { error } = await this.supabaseService
       .getClient()
       .from('leads')
-      .insert(normalizedPayload)
-      .select(this.leadSelect)
-      .single();
+      .insert({ lead_id, ...payload });
 
     if (error) {
-      console.error('[LeadRepositoryService] createWeddingLead error:', error);
+      console.error(`[LeadRepositoryService] ${operation} error:`, error);
       throw error;
     }
 
-    return data as Lead;
+    return { lead_id };
   }
 
   async updateLead(

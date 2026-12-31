@@ -69,3 +69,29 @@ update on leads for EACH row
 execute FUNCTION set_updated_at ();
 create trigger trg_crm_calendar_leads after insert or update or delete on public.leads
   for each row execute function public.enqueue_crm_calendar_source_change();
+
+-- Access boundary
+alter table public.leads enable row level security;
+revoke all on public.leads from public, anon;
+grant insert (
+  lead_id, service_type, event_type,
+  first_name, last_name, partner_first_name, partner_last_name,
+  email, phone, preferred_contact_method, event_date,
+  ceremony_venue_name, ceremony_venue_city, ceremony_venue_state,
+  ceremony_venue_address, ceremony_venue_zipcode, ceremony_start_time,
+  reception_venue_name, reception_venue_city, reception_venue_state,
+  reception_venue_address, reception_venue_zipcode, reception_start_time,
+  event_start_time, budget_range, guest_count, inquiry_message,
+  planner_name, planner_phone, planner_email, source
+) on public.leads to anon;
+create policy "Allow anons to insert" on public.leads
+for insert to anon
+with check (
+  status = 'new'
+  and assigned_user_id is null
+  and converted_project_id is null
+  and converted_primary_contact_id is null
+);
+create policy leads_internal_all on public.leads for all to authenticated
+using (public.has_internal_role(auth.uid()))
+with check (public.has_internal_role(auth.uid()));

@@ -4,6 +4,8 @@ import { testLead } from '../../testing/workflow-fixtures';
 import { SupabaseService } from '../clients/supabase.service';
 import { LeadRepositoryService } from './lead-repository.service';
 
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
 describe('LeadRepositoryService', () => {
   let service: LeadRepositoryService;
   let supabaseService: jasmine.SpyObj<SupabaseService>;
@@ -84,10 +86,10 @@ describe('LeadRepositoryService', () => {
   });
 
   it('normalizes and creates a general lead', async () => {
-    const query = createInsertSelectSingleQuery({ data: testLead, error: null });
+    const query = createInsertQuery({ error: null });
     client.from.and.returnValue(query);
 
-    const lead = await service.createGeneralLead({
+    const created = await service.createGeneralLead({
       service_type: 'Corporate Events',
       first_name: '  Iris ',
       last_name: ' Miller  ',
@@ -99,7 +101,8 @@ describe('LeadRepositoryService', () => {
       source: '  referral ',
     });
 
-    expect(query.insert).toHaveBeenCalledWith({
+    expect(query.insert).toHaveBeenCalledOnceWith({
+      lead_id: created.lead_id,
       service_type: 'corporate',
       event_type: 'general',
       first_name: 'Iris',
@@ -111,15 +114,14 @@ describe('LeadRepositoryService', () => {
       inquiry_message: 'Lobby flowers',
       source: 'other',
     });
-    expect(query.select).toHaveBeenCalledWith(jasmine.stringMatching('lead_id'));
-    expect(lead).toEqual(testLead);
+    expect(created).toEqual({ lead_id: jasmine.stringMatching(uuidPattern) });
   });
 
   it('normalizes and creates a wedding lead', async () => {
-    const query = createInsertSelectSingleQuery({ data: testLead, error: null });
+    const query = createInsertQuery({ error: null });
     client.from.and.returnValue(query);
 
-    await service.createWeddingLead({
+    const created = await service.createWeddingLead({
       service_type: 'wedding-full-service',
       first_name: '  Iris ',
       last_name: ' Miller ',
@@ -147,7 +149,8 @@ describe('LeadRepositoryService', () => {
       source: 'referral',
     });
 
-    expect(query.insert).toHaveBeenCalledWith({
+    expect(query.insert).toHaveBeenCalledOnceWith({
+      lead_id: created.lead_id,
       service_type: 'full-service wedding',
       event_type: 'wedding',
       first_name: 'Iris',
@@ -181,9 +184,27 @@ describe('LeadRepositoryService', () => {
     });
   });
 
+  it('never reads a created lead back, because visitors cannot select leads', async () => {
+    const query = createInsertQuery({ error: null });
+    client.from.and.returnValue(query);
+    const input = {
+      service_type: 'other',
+      first_name: 'Iris',
+      last_name: 'Miller',
+      email: 'iris@example.com',
+    };
+
+    const general = await service.createGeneralLead(input);
+    const wedding = await service.createWeddingLead(input);
+
+    expect(query.select).not.toHaveBeenCalled();
+    expect(wedding).toEqual({ lead_id: jasmine.stringMatching(uuidPattern) });
+    expect(wedding.lead_id).not.toBe(general.lead_id);
+  });
+
   it('throws Supabase errors when lead creation fails', async () => {
     const error = new Error('insert failed');
-    client.from.and.returnValue(createInsertSelectSingleQuery({ data: null, error }));
+    client.from.and.returnValue(createInsertQuery({ error }));
 
     await expectAsync(
       service.createGeneralLead({
@@ -347,16 +368,11 @@ function createSelectEqSingleQuery(result: unknown) {
   return query;
 }
 
-function createInsertSelectSingleQuery(result: unknown) {
-  const query = {
-    insert: jasmine.createSpy('insert'),
+function createInsertQuery(result: unknown) {
+  return {
+    insert: jasmine.createSpy('insert').and.resolveTo(result),
     select: jasmine.createSpy('select'),
-    single: jasmine.createSpy('single'),
   };
-  query.insert.and.returnValue(query);
-  query.select.and.returnValue(query);
-  query.single.and.resolveTo(result);
-  return query;
 }
 
 function createUpdateEqSelectSingleQuery(result: unknown) {

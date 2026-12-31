@@ -11,3 +11,17 @@ create table public.portfolio_images (
   constraint portfolio_images_pkey primary key (image_id),
   constraint portfolio_images_gallery_id_fkey foreign KEY (gallery_id) references portfolio_galleries (gallery_id) on update CASCADE on delete CASCADE
 ) TABLESPACE pg_default;
+
+-- Access boundary
+alter table public.portfolio_images enable row level security;
+revoke all on public.portfolio_images from public, anon;
+grant select on public.portfolio_images to anon;
+create policy "Public can read visible portfolio images"
+on public.portfolio_images for select to anon, authenticated
+using (
+  is_visible = true
+  and exists (
+    select 1 from public.portfolio_galleries g
+    where g.gallery_id = portfolio_images.gallery_id and g.is_active = true
+  )
+);

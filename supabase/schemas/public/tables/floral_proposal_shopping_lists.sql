@@ -14,3 +14,10 @@ create table public.floral_proposal_shopping_lists (
 create trigger trg_floral_proposal_shopping_lists_set_updated_at BEFORE
 update on floral_proposal_shopping_lists for EACH row
 execute FUNCTION set_updated_at ();
+
+-- Access boundary
+alter table public.floral_proposal_shopping_lists enable row level security;
+revoke all on public.floral_proposal_shopping_lists from public, anon;
+create policy floral_proposal_shopping_lists_internal_all on public.floral_proposal_shopping_lists for all to authenticated
+using ((select public.is_internal_crm_user()))
+with check ((select public.is_internal_crm_user()));

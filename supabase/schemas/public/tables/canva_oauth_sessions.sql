@@ -16,3 +16,8 @@ create table public.canva_oauth_sessions (
 create unique INDEX IF not exists canva_oauth_sessions_state_key on public.canva_oauth_sessions using btree (state) TABLESPACE pg_default;
 
 create index IF not exists canva_oauth_sessions_user_id_idx on public.canva_oauth_sessions using btree (user_id, created_at desc) TABLESPACE pg_default;
+
+-- Access boundary
+-- Edge Functions only (service_role); no browser role has access.
+alter table public.canva_oauth_sessions enable row level security;
+revoke all on public.canva_oauth_sessions from public, anon, authenticated;

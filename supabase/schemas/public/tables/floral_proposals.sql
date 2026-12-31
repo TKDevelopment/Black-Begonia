@@ -45,3 +45,10 @@ create index IF not exists idx_floral_proposals_status on public.floral_proposal
 create trigger trg_floral_proposals_set_updated_at BEFORE
 update on floral_proposals for EACH row
 execute FUNCTION set_updated_at ();
+
+-- Access boundary
+alter table public.floral_proposals enable row level security;
+revoke all on public.floral_proposals from public, anon;
+create policy floral_proposals_internal_all on public.floral_proposals for all to authenticated
+using ((select public.is_internal_crm_user()))
+with check ((select public.is_internal_crm_user()));

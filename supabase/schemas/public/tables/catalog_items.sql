@@ -24,3 +24,10 @@ create index IF not exists idx_catalog_items_active on public.catalog_items usin
 create trigger trg_catalog_items_set_updated_at BEFORE
 update on catalog_items for EACH row
 execute FUNCTION set_updated_at ();
+
+-- Access boundary
+alter table public.catalog_items enable row level security;
+revoke all on public.catalog_items from public, anon;
+create policy catalog_items_internal_all on public.catalog_items for all to authenticated
+using ((select public.is_internal_crm_user()))
+with check ((select public.is_internal_crm_user()));
