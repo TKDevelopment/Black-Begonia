@@ -16,6 +16,7 @@ const executable = name => process.env.PGBIN ? path.join(process.env.PGBIN, name
 const read = name => fs.readFileSync(path.join(root, name), 'utf8').replace(/^\uFEFF/, '');
 const step1 = '20261231000000_lock_down_anon_access.sql';
 const step2 = '20261231010000_close_anon_lead_reads.sql';
+const photos = '20261231020000_private_lead_inspiration_photos.sql';
 let server;
 let port;
 
@@ -139,6 +140,20 @@ async function main() {
       insert into public.portfolio_images(gallery_id,image_url,is_visible)
       select gallery_id,'u',visible from public.portfolio_galleries, (values (true),(false)) v(visible);`);
 
+  // Live storage state for lead inspiration photos.
+  sql(`grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
+    alter table storage.objects enable row level security;
+    insert into storage.buckets(id, name, public) values ('lead-inspiration-photos', 'lead-inspiration-photos', true);
+    insert into storage.objects(bucket_id, name) values ('lead-inspiration-photos', 'lead/private.jpg');
+    create policy "Lead inspiration photos are publicly viewable" on storage.objects for select to public
+      using (bucket_id = 'lead-inspiration-photos');
+    create policy "Authenticated users can upload lead inspiration photos" on storage.objects for insert to authenticated
+      with check (bucket_id = 'lead-inspiration-photos');
+    create policy "Authenticated users can update lead inspiration photos" on storage.objects for update to authenticated
+      using (bucket_id = 'lead-inspiration-photos') with check (bucket_id = 'lead-inspiration-photos');
+    create policy "Authenticated users can delete lead inspiration photos" on storage.objects for delete to authenticated
+      using (bucket_id = 'lead-inspiration-photos');`);
+
   // Before: the reported exposure is real in this fixture, and the new test catches it.
   assert.equal(asAnon('select count(*) from public.leads').trim(), '1');
   asAnon('update public.tax_regions set tax_rate = 0');
@@ -171,7 +186,17 @@ async function main() {
   sql(boundaries);
   assert.equal(sql('select count(*) from public.leads').trim(), '1', 'Existing rows must be preserved.');
 
-  console.log('PASS: exposure reproduced; step 1 compatible with old and new bundles; step 2 closes lead reads; repeats safe; boundary assertions.');
+  // Inspiration photos: exposed before, staff only after, files untouched.
+  const photoCount = "select count(*) from storage.objects where bucket_id = 'lead-inspiration-photos'";
+  const photoTest = read('supabase/tests/lead_inspiration_photo_storage.sql');
+  assert.equal(asAnon(photoCount).trim(), '1');
+  assert.throws(() => sql(photoTest), /bucket is not private/);
+  for (const migration of [photos, photos]) sql(read(`supabase/migrations/${migration}`));
+  sql(photoTest);
+  assert.equal(asAnon(photoCount).trim(), '0');
+  assert.equal(sql(photoCount).trim(), '1', 'Existing photos must be preserved.');
+
+  console.log('PASS: exposure reproduced; step 1 compatible with old and new bundles; step 2 closes lead reads; repeats safe; boundary assertions; inspiration photos private.');
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; }).finally(async () => {

@@ -3,8 +3,8 @@
 Written 2026-12-31 from live policies, grants and function ACLs. No customer
 records were read.
 
-Status: step 1 was applied to production on 2026-12-31. Step 2 waits for the
-Angular release.
+Status: both steps were applied to production on 2026-12-31, with the Angular
+release deployed between them.
 
 ## Cause
 
@@ -64,6 +64,21 @@ service-only functions can still be executed by any signed-in account.
    tokens to revoke. If an earlier connection was removed, revoke it in Canva too.
 6. **Review Supabase API logs** for unexpected reads of `leads`, `email_messages`
    and `canva_connections`, to decide whether anyone must be notified.
+
+## Inspiration photos (not applied yet)
+
+The `lead-inspiration-photos` bucket is public and its read policy covers everyone,
+so anyone can list and open the photos. Only the CRM uploads and shows them.
+
+1. Deploy the Angular release that opens photos through 10-minute signed URLs.
+   Check that existing and newly uploaded photos open from a lead.
+2. Apply `20261231020000_private_lead_inspiration_photos.sql`. It makes the bucket
+   private and limits it to active staff. Files and saved links are not changed.
+   Check the photos again, then confirm an old public link no longer opens. Cached
+   copies can last about an hour.
+
+If photos stop opening after step 2, confirm the release from step 1 is live and
+refresh the CRM. Do not make the bucket public again.
 
 ## Rollback
 
