@@ -18,3 +18,8 @@ create table public.canva_connections (
 ) TABLESPACE pg_default;
 
 create unique INDEX IF not exists canva_connections_user_id_key on public.canva_connections using btree (user_id) TABLESPACE pg_default;
+
+-- Access boundary
+-- Edge Functions only (service_role); no browser role has access.
+alter table public.canva_connections enable row level security;
+revoke all on public.canva_connections from public, anon, authenticated;

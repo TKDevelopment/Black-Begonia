@@ -17,3 +17,8 @@ create index IF not exists idx_email_events_message_id on public.email_events us
 create index IF not exists idx_email_events_provider_message_id on public.email_events using btree (provider_message_id) TABLESPACE pg_default;
 
 create index IF not exists idx_email_events_event_type on public.email_events using btree (event_type) TABLESPACE pg_default;
+
+-- Access boundary
+-- Edge Functions only (service_role); no browser role has access.
+alter table public.email_events enable row level security;
+revoke all on public.email_events from public, anon, authenticated;

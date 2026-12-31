@@ -24,3 +24,10 @@ create index IF not exists idx_floral_proposal_components_line_item_id on public
 create trigger trg_floral_proposal_components_set_updated_at BEFORE
 update on floral_proposal_components for EACH row
 execute FUNCTION set_updated_at ();
+
+-- Access boundary
+alter table public.floral_proposal_components enable row level security;
+revoke all on public.floral_proposal_components from public, anon;
+create policy floral_proposal_components_internal_all on public.floral_proposal_components for all to authenticated
+using ((select public.is_internal_crm_user()))
+with check ((select public.is_internal_crm_user()));
