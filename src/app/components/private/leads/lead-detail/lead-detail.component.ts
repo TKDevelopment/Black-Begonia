@@ -328,9 +328,23 @@ export class LeadDetailComponent implements OnInit {
     void this.router.navigate(['/admin/leads']);
   }
 
-  openInspirationUrl(url: string): void {
+  async openInspirationUrl(url: string): Promise<void> {
     const normalizedUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-    window.open(normalizedUrl, '_blank', 'noopener,noreferrer');
+
+    if (!this.inspirationUrlRepository.isStoredPhoto(normalizedUrl)) {
+      window.open(normalizedUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    try {
+      const signedUrl = await this.inspirationUrlRepository.createSignedPhotoUrl(normalizedUrl);
+      window.open(signedUrl, '_blank', 'noopener,noreferrer');
+    } catch (error) {
+      this.toast.showToast(
+        error instanceof Error ? error.message : 'We could not open this photo right now.',
+        'error'
+      );
+    }
   }
 
   openInspirationPicker(input: HTMLInputElement): void {
