@@ -75,6 +75,8 @@ describe('LeadDetailComponent', () => {
           'getInspirationUrlsByLeadId',
           'uploadInspirationPhoto',
           'deleteInspirationPhoto',
+          'isStoredPhoto',
+          'createSignedPhotoUrl',
         ]
       );
     internalUserRepository = jasmine.createSpyObj<InternalUserRepositoryService>(
@@ -227,6 +229,44 @@ describe('LeadDetailComponent', () => {
     expect(component.error()).toBe('We could not find this lead record.');
     expect(component.lead()).toBeNull();
     expect(component.proposals()).toEqual([]);
+  });
+
+  it('opens customer inspiration links directly', async () => {
+    const open = spyOn(window, 'open');
+    inspirationRepository.isStoredPhoto.and.returnValue(false);
+    createComponent();
+
+    await component.openInspirationUrl('pinterest.com/pin/1');
+
+    expect(open).toHaveBeenCalledOnceWith(
+      'https://pinterest.com/pin/1', '_blank', 'noopener,noreferrer'
+    );
+    expect(inspirationRepository.createSignedPhotoUrl).not.toHaveBeenCalled();
+  });
+
+  it('opens uploaded inspiration photos through a signed URL', async () => {
+    const open = spyOn(window, 'open');
+    inspirationRepository.isStoredPhoto.and.returnValue(true);
+    inspirationRepository.createSignedPhotoUrl.and.resolveTo('https://example.test/signed');
+    createComponent();
+
+    await component.openInspirationUrl('https://example.test/photo.jpg');
+
+    expect(open).toHaveBeenCalledOnceWith(
+      'https://example.test/signed', '_blank', 'noopener,noreferrer'
+    );
+  });
+
+  it('shows an error instead of opening a photo that cannot be signed', async () => {
+    const open = spyOn(window, 'open');
+    inspirationRepository.isStoredPhoto.and.returnValue(true);
+    inspirationRepository.createSignedPhotoUrl.and.rejectWith(new Error('We could not open this photo right now.'));
+    createComponent();
+
+    await component.openInspirationUrl('https://example.test/photo.jpg');
+
+    expect(open).not.toHaveBeenCalled();
+    expect(toast.showToast).toHaveBeenCalledWith('We could not open this photo right now.', 'error');
   });
 
   it('marks a lead as contacted and refreshes detail state', async () => {

@@ -9,6 +9,8 @@ import { SupabaseService } from '../clients/supabase.service';
 export class LeadInspirationUrlRepositoryService {
   private readonly inspirationPhotoBucket = 'lead-inspiration-photos';
 
+  private readonly signedUrlExpirySeconds = 60 * 10;
+
   constructor(private supabaseService: SupabaseService) {}
 
   private readonly inspirationSelect = `
@@ -83,6 +85,38 @@ export class LeadInspirationUrlRepositoryService {
     }
 
     return data as LeadInspirationUrl;
+  }
+
+  /** True for photos uploaded in the CRM, false for links customers submitted. */
+  isStoredPhoto(url: string): boolean {
+    return this.getStoragePathFromUrl(url) !== null;
+  }
+
+  /**
+   * The bucket is private. Saved URLs keep their public form as a stable
+   * reference to the file, so opening one needs a short-lived signed URL.
+   */
+  async createSignedPhotoUrl(url: string): Promise<string> {
+    const storagePath = this.getStoragePathFromUrl(url);
+
+    if (!storagePath) {
+      throw new Error('We could not determine which photo to open.');
+    }
+
+    const { data, error } = await this.supabaseService
+      .getClient()
+      .storage.from(this.inspirationPhotoBucket)
+      .createSignedUrl(storagePath, this.signedUrlExpirySeconds);
+
+    if (error || !data?.signedUrl) {
+      console.error(
+        '[LeadInspirationUrlRepositoryService] createSignedPhotoUrl error:',
+        error
+      );
+      throw new Error('We could not open this photo right now.');
+    }
+
+    return data.signedUrl;
   }
 
   async deleteInspirationPhoto(inspiration: LeadInspirationUrl): Promise<void> {

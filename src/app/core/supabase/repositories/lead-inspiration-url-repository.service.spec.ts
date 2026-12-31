@@ -145,6 +145,44 @@ describe('LeadInspirationUrlRepositoryService', () => {
     );
   });
 
+  it('tells uploaded photos apart from customer links', () => {
+    expect(service.isStoredPhoto(inspiration.url)).toBeTrue();
+    expect(service.isStoredPhoto('https://www.pinterest.com/pin/1/')).toBeFalse();
+  });
+
+  it('opens a saved photo through a short-lived signed URL', async () => {
+    const bucket = createStorageBucket({});
+    client.storage.from.and.returnValue(bucket);
+
+    const signedUrl = await service.createSignedPhotoUrl(inspiration.url);
+
+    expect(client.storage.from).toHaveBeenCalledWith('lead-inspiration-photos');
+    expect(bucket.createSignedUrl).toHaveBeenCalledOnceWith('lead-1/photo-one.jpg', 600);
+    expect(signedUrl).toBe('https://example.test/signed/lead-1/photo-one.jpg');
+  });
+
+  it('throws a friendly error when a photo cannot be signed', async () => {
+    const error = new Error('not authorized');
+    const bucket = createStorageBucket({});
+    bucket.createSignedUrl.and.resolveTo({ data: null, error });
+    client.storage.from.and.returnValue(bucket);
+
+    await expectAsync(service.createSignedPhotoUrl(inspiration.url)).toBeRejectedWithError(
+      'We could not open this photo right now.'
+    );
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      '[LeadInspirationUrlRepositoryService] createSignedPhotoUrl error:',
+      error
+    );
+  });
+
+  it('does not sign links outside the photo bucket', async () => {
+    await expectAsync(
+      service.createSignedPhotoUrl('https://www.pinterest.com/pin/1/')
+    ).toBeRejectedWithError('We could not determine which photo to open.');
+    expect(client.storage.from).not.toHaveBeenCalled();
+  });
+
   it('deletes the storage object and inspiration URL row', async () => {
     const bucket = createStorageBucket({ removeError: null });
     const query = createDeleteEqQuery({ error: null });
@@ -246,6 +284,10 @@ function createStorageBucket({
   return {
     upload: jasmine.createSpy('upload').and.resolveTo({ error: uploadError }),
     remove: jasmine.createSpy('remove').and.resolveTo({ error: removeError }),
+    createSignedUrl: jasmine.createSpy('createSignedUrl').and.callFake(async (path: string) => ({
+      data: { signedUrl: `https://example.test/signed/${path}` },
+      error: null,
+    })),
     getPublicUrl: jasmine.createSpy('getPublicUrl').and.callFake((path: string) => ({
       data: {
         publicUrl: `https://example.test/storage/v1/object/public/lead-inspiration-photos/${path}`,
