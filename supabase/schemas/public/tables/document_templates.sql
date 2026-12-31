@@ -26,3 +26,10 @@ where
 create trigger trg_document_templates_set_updated_at BEFORE
 update on document_templates for EACH row
 execute FUNCTION set_updated_at ();
+
+-- Access boundary
+alter table public.document_templates enable row level security;
+revoke all on public.document_templates from public, anon;
+create policy document_templates_internal_all on public.document_templates for all to authenticated
+using ((select public.is_internal_crm_user()))
+with check ((select public.is_internal_crm_user()));
